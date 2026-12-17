@@ -1,0 +1,4 @@
+// Zed key bindings, merged by setup.sh into ~/.config/zed/keymap.json: each
+// entry is appended there if it's missing. See https://zed.dev/docs/key-bindings
+[
+]

@@ -41,6 +41,8 @@ gnome-terminal/profile.dconf  GNOME Terminal profile (Solarized Dark, font);
 fonts/                UbuntuMono Nerd Font Mono TTFs, installed by setup.sh via
                       scripts/install-fonts.sh (also sets GNOME Terminal /
                       Ptyxis to the font; Ghostty sets it in ghostty/config)
+zed/                  settings.json, keymap.json: merged into ~/.config/zed/
+                      (both OSes; JSONC comments allowed)
 vscode/               settings.json, keybindings.json: merged into VS Code's
                       User dir (JSONC comments allowed)
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
@@ -235,7 +237,7 @@ Caveats / open items:
   still has the old symlinks. The first run replaces them (shown as `LEGACY`
   by `-s`) with real files holding a managed block, per-item links and
   merged JSON. Exercised on a sandbox copy of that layout.
-- Merged JSON (Claude Code, pi, VS Code settings): changes an app saves to a
+- Merged JSON (Claude Code, pi, VS Code, Zed settings): changes an app saves to a
   key the layers set are reset by the next `./setup.sh` (`-s` shows `DIFF`;
   a backup is kept). Put lasting changes in a layer, or the host layer for
   one machine. Keys the layers don't set are left alone.

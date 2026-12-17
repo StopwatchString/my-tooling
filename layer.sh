@@ -97,6 +97,10 @@ block "$CONFIG_HOME/ghostty/config" top hash render_concat ghostty/config '# ---
 json vscode/settings.json    "$VSCODE_USER/settings.json"
 json vscode/keybindings.json "$VSCODE_USER/keybindings.json"
 
+# Zed keeps its config in ~/.config/zed on macOS too, and writes it itself.
+json zed/settings.json "$CONFIG_HOME/zed/settings.json"
+json zed/keymap.json   "$CONFIG_HOME/zed/keymap.json"
+
 # ------------------------------------------------------------------- ssh ---
 # ssh takes the FIRST value it finds, so the block goes at the bottom of the
 # host's ~/.ssh/config and includes the highest layer first. Host lines go

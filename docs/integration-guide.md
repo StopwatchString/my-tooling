@@ -106,6 +106,8 @@ the host) overrides a lower one.
 | `ghostty/config` | `~/.config/ghostty/config` | contents copied in order; later values win |
 | `vscode/settings.json` | VS Code `User/settings.json` | deep-merged JSON (comments OK) |
 | `vscode/keybindings.json` | VS Code `User/keybindings.json` | arrays appended |
+| `zed/settings.json` | `~/.config/zed/settings.json` | deep-merged JSON (comments OK) |
+| `zed/keymap.json` | `~/.config/zed/keymap.json` | arrays appended |
 | `lang/clang/.clang-format` | `~/.clang-format` | **highest layer's file only** (symlink) |
 | `lang/clangd/config.yaml` | clangd user config | one YAML document per layer, applied in order |
 | `agents/AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.pi/agent/AGENTS.md` | contents concatenated in order |
