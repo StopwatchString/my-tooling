@@ -25,7 +25,7 @@ eval "$(printf '%s' "$input" | jq -r '
 esc=$(printf '\033')
 reset="$esc[0m" bold="$esc[1m" grey="$esc[38;5;244m"
 green="$esc[32m" blue="$esc[34m" yellow="$esc[33m" red="$esc[31m"
-sep=" $grey·$reset "
+sep=" ${grey}·$reset "  # braces: macOS sh in UTF-8 takes · as part of the name
 
 case $dir in
   "$HOME") dir='~' ;;
