@@ -10,6 +10,7 @@ done
 unset _brew
 
 export CLICOLOR=1
+alias ls='ls -l'
 alias grep='grep --color=auto'
 
 has_cmd brew && alias update='brew update && brew upgrade && brew cleanup'

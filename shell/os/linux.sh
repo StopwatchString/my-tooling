@@ -2,7 +2,7 @@
 
 # Ubuntu's stock ~/.bashrc color setup, so zsh gets it too.
 has_cmd dircolors && eval "$(dircolors -b)"
-alias ls='ls --color=auto'
+alias ls='ls -l --color=auto'
 alias grep='grep --color=auto'
 
 has_cmd apt && alias update='sudo apt update && sudo apt upgrade && sudo apt autoremove'
