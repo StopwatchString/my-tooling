@@ -61,7 +61,8 @@ method name. Run `./dev-setup.sh` if `.pi-sdk` is missing.
   `~/.pi/agent/` directly. The exception is the home model server, which every
   machine on the LAN uses: `home-models.ts` holds its address and model list,
   and `mcp.json` its web search (`home-search`) and code search (`sourcebot`) MCP servers.
-  Its key comes from 1Password into `$HOME_AI_KEY` at launch, never from this repo.
+  Its keys come from 1Password (vault `homelab`) into `$HOME_AI_KEY`, `$HOME_SEARCH_KEY`
+  and `$HOME_CODE_KEY` at launch, never from this repo.
 
 ## Checks (run all of these before saying you're done)
 

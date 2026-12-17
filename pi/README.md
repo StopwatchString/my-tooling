@@ -55,8 +55,8 @@ servers every machine should have here.
 
 | Server | What |
 |---|---|
-| `home-search` | Web search on the home server (socrates, `~/serve/search`: SearXNG + mcp-searxng) at `https://search.lab.masonspeck.com/mcp`. `searxng_web_search` and `web_url_read` are `direct` tools; the other two are hidden. Bearer key `$HOME_AI_KEY`, the same one as `home-models.ts`. Unlike the router, it needs the key on socrates too: `~/.config/shell/local.sh` there exports it from `~/serve/ai/.env`. Check with `pi mcp list`. |
-| `sourcebot` | Code search on the home server (socrates, `~/serve/sourcebot`) at `https://code.lab.masonspeck.com/api/mcp`: grep/search over the indexed repos, file reads, symbol navigation, `ask_codebase` (answered by the router's model). Same `$HOME_AI_KEY`, sent as `Bearer sbk_${HOME_AI_KEY}` (Sourcebot API keys need the `sbk_` prefix); `~/serve/sourcebot/register-home-ai-key.sh` registers it there. |
+| `home-search` | Web search on the home server (socrates, `~/serve/search`: SearXNG + mcp-searxng) at `https://search.lab.masonspeck.com/mcp`. `searxng_web_search` and `web_url_read` are `direct` tools; the other two are hidden. Bearer key `$HOME_SEARCH_KEY` (`op://homelab/search/MCP_HTTP_AUTH_TOKEN`), needed on socrates too. Check with `pi mcp list`. |
+| `sourcebot` | Code search on the home server (socrates, `~/serve/sourcebot`) at `https://code.lab.masonspeck.com/api/mcp`: grep/search over the indexed repos, file reads, symbol navigation, `ask_codebase` (answered by the router's model). Key `$HOME_CODE_KEY` (`op://homelab/sourcebot/pi_api_key`), sent as `Bearer sbk_${HOME_CODE_KEY}` (Sourcebot API keys need the `sbk_` prefix); socrates registers it (`sourcebot-api-keys.service`). |
 
 ## Contents
 
@@ -66,12 +66,10 @@ servers every machine should have here.
   from `/v1/models`, falling back to a built-in copy if the server is
   unreachable, and adds a `home_models` system-prompt section. The key comes
   from `$HOME_AI_KEY`, which the `pi` shell function
-  (`shell/common/functions.sh`) reads from 1Password
-  (`op://Personal/home-ai-server/credential`, override with
-  `HOME_AI_KEY_REF`) for each run, so client machines need only the `op` CLI,
-  signed in. `HOME_AI_URL` overrides the default
-  `https://ai.lab.masonspeck.com` (LAN or WireGuard). socrates itself needs
-  neither.
+  (`shell/common/functions.sh`) reads from 1Password with the two search keys
+  (`op://homelab/ai-router/pi`; one `op inject` per run), so machines need only
+  the `op` CLI, signed in to an account that can see the `homelab` vault. `HOME_AI_URL` overrides the default
+  `https://ai.lab.masonspeck.com` (LAN or WireGuard).
 - `extensions/header.ts`: replaces the startup header (logo, key hints,
   onboarding text) with the pi logo, version and working directory
   (the model is in the footer), followed in grey by the loaded context files (what pi listed

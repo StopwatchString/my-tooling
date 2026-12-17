@@ -89,19 +89,26 @@ op-desktop() {
   fi
 }
 
-# pi with the home model server's key pulled from 1Password into the env for
-# that run only (pi/extensions/home-models.ts reads $HOME_AI_KEY). Skipped when
-# HOME_AI_KEY is already set or `op` isn't installed (socrates itself needs no key).
-# Override the item with HOME_AI_KEY_REF in ~/.config/shell/local.sh.
-# The op wrapper above asks for the master password if there's no session.
+# pi with its home-server keys pulled from 1Password (vault homelab) into the
+# env for that run only: HOME_AI_KEY (model router, pi/extensions/home-models.ts),
+# HOME_SEARCH_KEY and HOME_CODE_KEY (web and code search, pi/mcp.json). One
+# `op inject` reads all three; any already set in the env is kept. Skipped when
+# `op` isn't installed. The op wrapper above asks for the master password if
+# there's no session.
 pi() {
-  if [ -z "${HOME_AI_KEY:-}" ] && has_cmd op; then
-    local key ref="${HOME_AI_KEY_REF:-op://Personal/home-ai-server/credential}"
-    if key="$(op read "$ref" </dev/null 2>/dev/null)"; then
-      HOME_AI_KEY="$key" command pi "$@"
+  if has_cmd op && { [ -z "${HOME_AI_KEY:-}" ] || [ -z "${HOME_SEARCH_KEY:-}" ] || [ -z "${HOME_CODE_KEY:-}" ]; }; then
+    local keys
+    if keys="$(printf '%s\n' \
+      'ai={{ op://homelab/ai-router/pi }}' \
+      'search={{ op://homelab/search/MCP_HTTP_AUTH_TOKEN }}' \
+      'code={{ op://homelab/sourcebot/pi_api_key }}' | op inject 2>/dev/null)"; then
+      HOME_AI_KEY="${HOME_AI_KEY:-$(printf '%s\n' "$keys" | sed -n 's/^ai=//p')}" \
+      HOME_SEARCH_KEY="${HOME_SEARCH_KEY:-$(printf '%s\n' "$keys" | sed -n 's/^search=//p')}" \
+      HOME_CODE_KEY="${HOME_CODE_KEY:-$(printf '%s\n' "$keys" | sed -n 's/^code=//p')}" \
+        command pi "$@"
       return
     fi
-    echo "pi: couldn't read the home-ai-server key from 1Password; home models will fail" >&2
+    echo "pi: couldn't read the home server keys from 1Password (vault homelab); home models and search will fail" >&2
   fi
   command pi "$@"
 }

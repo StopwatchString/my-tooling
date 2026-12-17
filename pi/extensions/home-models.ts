@@ -9,13 +9,10 @@
  *   saying what the models are for and how many requests run at once.
  *
  * Key: $HOME_AI_KEY. The `pi` shell function (shell/common/functions.sh)
- * fills it from 1Password (op://Personal/home-ai-server/credential) for each
- * run; it is never stored in a file on client machines. On socrates the
- * server's own ~/serve/ai/.env is used. $HOME_AI_URL overrides the default
+ * fills it from 1Password (op://homelab/ai-router/pi) for each run; it is
+ * never stored in a file. $HOME_AI_URL overrides the default
  * https://ai.lab.masonspeck.com (Caddy on OPNsense in front of socrates:8000).
  */
-import { readFileSync } from "node:fs";
-import { homedir } from "node:os";
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
 const URL_DEFAULT = "https://ai.lab.masonspeck.com";
@@ -65,15 +62,9 @@ function serverUrl(): string {
 	return (process.env.HOME_AI_URL || URL_DEFAULT).replace(/\/+$/, "");
 }
 
-/** HOME_AI_KEY, else the server's own .env (when running on socrates). */
+/** HOME_AI_KEY; without it only loopback on socrates works (the router trusts it). */
 function apiKey(): string {
-	if (process.env.HOME_AI_KEY) return process.env.HOME_AI_KEY;
-	try {
-		const m = readFileSync(`${homedir()}/serve/ai/.env`, "utf8").match(/^VLLM_API_KEY=(.*)$/m);
-		return m?.[1]?.trim() || "local";
-	} catch {
-		return "local";
-	}
+	return process.env.HOME_AI_KEY || "local";
 }
 
 async function listModels(key: string, signal?: AbortSignal): Promise<ServerModel[] | undefined> {
