@@ -43,8 +43,8 @@ fonts/                UbuntuMono Nerd Font Mono TTFs, installed by setup.sh via
                       Ptyxis to the font; Ghostty sets it in ghostty/config)
 zed/                  settings.json, keymap.json -> ~/.config/zed/ (both
                       OSes; Zed's own saves land in the repo)
-vscode/               settings.json, keybindings.json: merged into VS Code's
-                      User dir (JSONC comments allowed)
+vscode/               settings.json, keybindings.json -> VS Code's User dir
+                      (VS Code's own saves land in the repo)
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
 lang/clang/.clang-format  -> ~/.clang-format (highest layer wins)
 lang/clangd/config.yaml   joined into the clangd user config (path per OS)
@@ -111,10 +111,13 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   symlinks into a layer (the pre-layering setup) are replaced, including
   whole-directory ones like `~/.config/nvim`.
 - **To add a config:** put the file under a conventional path, then declare a
-  target in `layer.sh` with the matching kind (prefer `block` when the format
-  has includes or "later wins", `link_each` for directories of named items,
-  `json` for app-written JSON). Then document the path in the integration
-  guide's conventions table.
+  target in `layer.sh`. **Prefer `link`** (the user wants edits on either
+  side to land in the repo, including what the app saves itself), or
+  `link_each` for directories of named items. Use `block`/`json` only when a
+  link can't work: the app replaces the link on save, the file collects
+  machine-specific content (installers appending to shell rc files, ssh
+  hosts), or it mixes in per-machine state (Claude Code, pi settings). Then
+  document the path in the integration guide's conventions table.
 - Every script meant to be run by hand (`setup.sh`, `scripts/*`,
   `pi/dev-setup.sh`, `ai/skills/bento-slides/update.sh`) takes
   `-h`/`--help` and exits 2 on unknown arguments.
@@ -237,7 +240,7 @@ Caveats / open items:
   still has the old symlinks. The first run replaces them (shown as `LEGACY`
   by `-s`) with real files holding a managed block, per-item links and
   merged JSON. Exercised on a sandbox copy of that layout.
-- Merged JSON (Claude Code, pi, VS Code settings): changes an app saves to a
+- Merged JSON (Claude Code, pi settings): changes an app saves to a
   key the layers set are reset by the next `./setup.sh` (`-s` shows `DIFF`;
   a backup is kept). Put lasting changes in a layer, or the host layer for
   one machine. Keys the layers don't set are left alone.

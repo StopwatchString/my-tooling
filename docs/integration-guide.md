@@ -104,8 +104,7 @@ the host) overrides a lower one.
 | `ssh/config` | `~/.ssh/config` | each `Include`d, **highest layer first** (ssh keeps the first value) |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
-| `vscode/settings.json` | VS Code `User/settings.json` | deep-merged JSON (comments OK) |
-| `vscode/keybindings.json` | VS Code `User/keybindings.json` | arrays appended |
+| `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
 | `zed/settings.json`, `zed/keymap.json` | `~/.config/zed/…` | **highest layer's file only** (symlink); Zed saves into it |
 | `lang/clang/.clang-format` | `~/.clang-format` | **highest layer's file only** (symlink) |
 | `lang/clangd/config.yaml` | clangd user config | one YAML document per layer, applied in order |
@@ -137,8 +136,8 @@ starting with `.` (e.g. `.gitkeep`) are ignored.
 - **Copied** (`agents/AGENTS.md`, clangd): re-run
   `./setup.sh` after editing. `-s` shows `DIFF` until then.
 - **Merged JSON**: objects merge recursively, later layer wins per key. An
-  array *inside* an object is replaced whole. A top-level array (VS Code
-  keybindings) gets entries appended. A `null` value deletes the key, so a
+  array *inside* an object is replaced whole. A top-level array (e.g. a
+  keybindings list) gets entries appended. A `null` value deletes the key, so a
   higher layer can drop a key a lower layer sets. The merge goes over the
   live file, so keys the app or the user set and no layer mentions survive.
   Keys a layer

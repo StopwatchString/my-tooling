@@ -508,7 +508,7 @@ json_state() {
 # applied last time ($p), drop what the layers no longer set (where the live
 # value is still the one setup wrote), then merge $m over the result. Objects
 # merge recursively (arrays inside are replaced); a top-level array (e.g.
-# VS Code keybindings) gets the layers' entries appended if missing. A null
+# a keybindings list) gets the layers' entries appended if missing. A null
 # in $m deletes the key (from the live file too), so a higher layer can undo
 # a lower layer's key.
 JSON_APPLY='

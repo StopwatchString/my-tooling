@@ -94,8 +94,9 @@ shadow_check nvim/lua
 # side are live in the repo. Zed writes through the link when it saves.
 link ghostty/config "$CONFIG_HOME/ghostty/config"
 
-json vscode/settings.json    "$VSCODE_USER/settings.json"
-json vscode/keybindings.json "$VSCODE_USER/keybindings.json"
+# VS Code writes through the links too, so its own saves land in the repo.
+link vscode/settings.json    "$VSCODE_USER/settings.json"
+link vscode/keybindings.json "$VSCODE_USER/keybindings.json"
 
 # Zed keeps its config in ~/.config/zed on macOS too.
 link zed/settings.json "$CONFIG_HOME/zed/settings.json"
