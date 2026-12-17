@@ -1,6 +1,5 @@
-// Zed settings, deep-merged by setup.sh into ~/.config/zed/settings.json (the
-// same path on macOS). Zed also writes that file: keys set here win again on
-// the next ./setup.sh, keys only set there are kept. Comments are allowed.
+// Zed settings, linked by setup.sh from ~/.config/zed/settings.json (the same
+// path on macOS). Settings changed in Zed's UI are saved here.
 {
   "vim_mode": true,
   "base_keymap": "Zed",

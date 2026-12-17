@@ -103,11 +103,10 @@ the host) overrides a lower one.
 | `tmux/tmux.conf` | `~/.tmux.conf` | each `source-file`d in order; later wins |
 | `ssh/config` | `~/.ssh/config` | each `Include`d, **highest layer first** (ssh keeps the first value) |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
-| `ghostty/config` | `~/.config/ghostty/config` | contents copied in order; later values win |
+| `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json` | VS Code `User/settings.json` | deep-merged JSON (comments OK) |
 | `vscode/keybindings.json` | VS Code `User/keybindings.json` | arrays appended |
-| `zed/settings.json` | `~/.config/zed/settings.json` | deep-merged JSON (comments OK) |
-| `zed/keymap.json` | `~/.config/zed/keymap.json` | arrays appended |
+| `zed/settings.json`, `zed/keymap.json` | `~/.config/zed/…` | **highest layer's file only** (symlink); Zed saves into it |
 | `lang/clang/.clang-format` | `~/.clang-format` | **highest layer's file only** (symlink) |
 | `lang/clangd/config.yaml` | clangd user config | one YAML document per layer, applied in order |
 | `agents/AGENTS.md` | `~/.claude/CLAUDE.md`, `~/.pi/agent/AGENTS.md` | contents concatenated in order |
@@ -135,7 +134,7 @@ starting with `.` (e.g. `.gitkeep`) are ignored.
   to your files take effect in the next shell or editor without re-running
   setup. Adding a *new* file at a conventional path needs no setup run
   either, except for collection items, which need a link (run setup).
-- **Copied** (`agents/AGENTS.md`, `ghostty/config`, clangd): re-run
+- **Copied** (`agents/AGENTS.md`, clangd): re-run
   `./setup.sh` after editing. `-s` shows `DIFF` until then.
 - **Merged JSON**: objects merge recursively, later layer wins per key. An
   array *inside* an object is replaced whole. A top-level array (VS Code
@@ -358,7 +357,7 @@ Exit status is non-zero when there were problems (`MISSING`, `BAD`,
   rebind freely.
 - `~/.bash_profile` gets a block that sources `~/.bashrc`. A login bash then
   skips `~/.profile` (as before layering).
-- Files the base copies (AGENTS.md, ghostty) need a setup
+- Files the base copies (AGENTS.md) need a setup
   run after edits. Linked, included and sourced ones don't.
 - Don't write into `~/.config/dotfiles/build/` or inside a managed block.
   Both are regenerated.

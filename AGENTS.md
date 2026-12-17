@@ -35,14 +35,14 @@ shell/                Stages, sourced per layer by the generated loaders
 nvim/                 Neovim 0.12+ config (uses vim.pack), loaded from a block
                       in ~/.config/nvim/init.lua
 tmux/tmux.conf        source-file'd from a block in ~/.tmux.conf
-ghostty/config        copied into a block in ~/.config/ghostty/config
+ghostty/config        -> ~/.config/ghostty/config (highest layer wins)
 gnome-terminal/profile.dconf  GNOME Terminal profile (Solarized Dark, font);
                       loaded by setup.sh via scripts/gnome-terminal-profile.sh
 fonts/                UbuntuMono Nerd Font Mono TTFs, installed by setup.sh via
                       scripts/install-fonts.sh (also sets GNOME Terminal /
                       Ptyxis to the font; Ghostty sets it in ghostty/config)
-zed/                  settings.json, keymap.json: merged into ~/.config/zed/
-                      (both OSes; JSONC comments allowed)
+zed/                  settings.json, keymap.json -> ~/.config/zed/ (both
+                      OSes; Zed's own saves land in the repo)
 vscode/               settings.json, keybindings.json: merged into VS Code's
                       User dir (JSONC comments allowed)
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
@@ -237,12 +237,13 @@ Caveats / open items:
   still has the old symlinks. The first run replaces them (shown as `LEGACY`
   by `-s`) with real files holding a managed block, per-item links and
   merged JSON. Exercised on a sandbox copy of that layout.
-- Merged JSON (Claude Code, pi, VS Code, Zed settings): changes an app saves to a
+- Merged JSON (Claude Code, pi, VS Code settings): changes an app saves to a
   key the layers set are reset by the next `./setup.sh` (`-s` shows `DIFF`;
   a backup is kept). Put lasting changes in a layer, or the host layer for
   one machine. Keys the layers don't set are left alone.
-- Blocks with copied content (`agents/AGENTS.md`, `ghostty/config`) and
-  generated files need `./setup.sh` after an edit; `-s` shows `DIFF` until then. Linked and include-based targets are live.
+- Blocks with copied content (`agents/AGENTS.md`) and generated files need
+  `./setup.sh` after an edit; `-s` shows `DIFF` until then. Linked and
+  include-based targets are live.
 - Don't put machine-specific config (hardware, local services) in this
   repo; it targets several machines. Exception: the LAN-wide home model
   server in `pi/extensions/home-models.ts` and its search and code-search MCP servers in

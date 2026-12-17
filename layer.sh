@@ -90,16 +90,16 @@ render_nvim() {
 block "$CONFIG_HOME/nvim/init.lua" top lua render_nvim
 shadow_check nvim/lua
 
-# Ghostty loads config-file includes after the including file, so the layers
-# are copied into the block instead; the host's lines below still win.
-block "$CONFIG_HOME/ghostty/config" top hash render_concat ghostty/config '# --- %s'
+# Ghostty and Zed: symlinks to the highest layer's file, so edits on either
+# side are live in the repo. Zed writes through the link when it saves.
+link ghostty/config "$CONFIG_HOME/ghostty/config"
 
 json vscode/settings.json    "$VSCODE_USER/settings.json"
 json vscode/keybindings.json "$VSCODE_USER/keybindings.json"
 
-# Zed keeps its config in ~/.config/zed on macOS too, and writes it itself.
-json zed/settings.json "$CONFIG_HOME/zed/settings.json"
-json zed/keymap.json   "$CONFIG_HOME/zed/keymap.json"
+# Zed keeps its config in ~/.config/zed on macOS too.
+link zed/settings.json "$CONFIG_HOME/zed/settings.json"
+link zed/keymap.json   "$CONFIG_HOME/zed/keymap.json"
 
 # ------------------------------------------------------------------- ssh ---
 # ssh takes the FIRST value it finds, so the block goes at the bottom of the

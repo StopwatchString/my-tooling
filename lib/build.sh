@@ -780,6 +780,12 @@ prune() {
   while IFS=$'\t' read -r kind dest <&3; do
     [[ -n $dest ]] || continue
     grep -qxF "$kind"$'\t'"$dest" "$TMPD/record" && continue
+    # Still managed, as another kind (e.g. a block that became a link): the
+    # new target already took the dest over; only drop old merge state.
+    if awk -F'\t' -v d="$dest" '$2 == d { f = 1 } END { exit !f }' "$TMPD/record"; then
+      if [[ $kind == json && $MODE != status ]]; then run rm -f "$(json_state "$dest")"; fi
+      continue
+    fi
     if [[ $MODE == status ]]; then
       say stale "$dest (managed by an earlier run; removed on setup)"
     else
