@@ -4,5 +4,12 @@
   "statusLine": {
     "type": "command",
     "command": "~/.claude/statusline.sh"
-  }
+  },
+  "spinnerVerbs": {
+    "mode": "replace",
+    "verbs": [
+      "░▒▓"
+    ]
+  },
+  "awaySummaryEnabled": false
 }
