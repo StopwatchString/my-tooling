@@ -42,7 +42,10 @@ fonts/                UbuntuMono Nerd Font Mono TTFs, installed by setup.sh via
                       scripts/install-fonts.sh (also sets GNOME Terminal /
                       Ptyxis to the font; Ghostty sets it in ghostty/config)
 zed/                  settings.json, keymap.json -> ~/.config/zed/ (both
-                      OSes; Zed's own saves land in the repo)
+                      OSes; Zed's own saves land in the repo). Provider
+                      keys never go in the file or the keychain: the
+                      `zed` function in shell/os/macos.sh launches Zed
+                      with LOCAL_API_KEY / HOME_API_KEY (1Password)
 vscode/               settings.json, keybindings.json -> VS Code's User dir
                       (VS Code's own saves land in the repo)
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
