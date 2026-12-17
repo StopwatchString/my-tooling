@@ -151,7 +151,8 @@ base_gterm_load()      { "$DOTFILES/scripts/gnome-terminal-profile.sh" load; }
 
 step "git submodules"        base_submodules_ok base_submodules_init
 step "fonts + terminal font" base_fonts_ok      base_fonts_install
-step "Neovim nightly"        base_nvim_ok       base_nvim_install
+# macOS gets Neovim from Homebrew (Brewfile) instead.
 if is_linux; then
-  step "GNOME Terminal profile" base_gterm_ok base_gterm_load
+  step "Neovim nightly"         base_nvim_ok   base_nvim_install
+  step "GNOME Terminal profile" base_gterm_ok  base_gterm_load
 fi

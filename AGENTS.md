@@ -69,6 +69,9 @@ scripts/              Standalone utilities, not linked (install-nvim.sh,
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
 nixos/templates/      Reference NixOS configuration.nix, not linked
+Brewfile              macOS Homebrew packages, not run by setup.sh:
+                      `brew bundle --file "$DOTFILES/Brewfile"`; refresh with
+                      `brew bundle dump --force --file "$DOTFILES/Brewfile"`
 ```
 
 ## Setup
@@ -157,8 +160,9 @@ nixos/templates/      Reference NixOS configuration.nix, not linked
 
 ## nvim notes
 
-- Neovim itself is the **nightly** build (distro repos and Homebrew only ship
-  releases). `scripts/install-nvim.sh`, run as a setup step, unpacks the
+- On Linux, Neovim itself is the **nightly** build (distro repos only ship
+  releases). On macOS it comes from Homebrew (`Brewfile`) and the nightly
+  step is skipped. `scripts/install-nvim.sh`, run as a setup step, unpacks the
   GitHub `nightly` tarball to `~/.local/opt/nvim-nightly` and links
   `~/.local/bin/nvim`; no sudo. Its check compares `nvim --version` with the
   release notes, so re-running `./setup.sh` updates nvim when a newer nightly
@@ -247,4 +251,4 @@ Caveats / open items:
   real Mac.
 - Candidates to add later: git config (global gitignore, aliases), other terminal
   configs, `.editorconfig`, rustfmt/ruff/prettier configs under
-  `lang/`, a package bootstrap (apt list / Brewfile).
+  `lang/`, a package bootstrap (apt list).
