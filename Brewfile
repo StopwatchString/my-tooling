@@ -22,5 +22,7 @@ cask "google-chrome"
 cask "handy"
 # Client for Proton Mail and Proton Calendar
 cask "proton-mail"
+# Open-source code editor
+cask "visual-studio-code"
 # Multiplayer code editor
 cask "zed"
