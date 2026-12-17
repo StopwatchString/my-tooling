@@ -11,5 +11,6 @@
       "░▒▓"
     ]
   },
-  "awaySummaryEnabled": false
+  "awaySummaryEnabled": false,
+  "promptSuggestionEnabled": false
 }
