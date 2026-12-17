@@ -69,8 +69,8 @@ scripts/              Standalone utilities, not linked (install-nvim.sh,
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
 nixos/templates/      Reference NixOS configuration.nix, not linked
-Brewfile              macOS Homebrew packages, not run by setup.sh:
-                      `brew bundle --file "$DOTFILES/Brewfile"`; refresh with
+Brewfile              macOS Homebrew packages; a setup step installs what's
+                      missing (no upgrades, no removals). Refresh with
                       `brew bundle dump --force --file "$DOTFILES/Brewfile"`
 ```
 
@@ -96,9 +96,9 @@ Brewfile              macOS Homebrew packages, not run by setup.sh:
     lower layer's key. Needs `jq`.
   - `step <name> <check fn> <apply fn>`: setup that isn't a file (git
     submodules, fonts + terminal font, Neovim nightly, GNOME Terminal
-    profile). The apply only runs when the check fails. Scripts that back a
-    step take a `--check`/`check` mode that changes nothing and exits 0 when
-    already done.
+    profile, missing Homebrew packages on macOS). The apply only runs when
+    the check fails. Scripts that back a step take a `--check`/`check` mode
+    that changes nothing and exits 0 when already done.
   - `shadow_check <dir>`: warn when two layers have the same file (nvim/lua).
   - Renderers for block/generate: `render_concat`, `render_each`,
     `render_lines`, plus `render_shell`/`render_nvim`/... in `layer.sh`.

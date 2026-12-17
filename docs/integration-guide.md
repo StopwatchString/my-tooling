@@ -116,6 +116,7 @@ the host) overrides a lower one.
 | `pi/skills/<item>` | `~/.pi/agent/skills/<item>` | one link per item |
 | `pi/themes/<item>` | `~/.pi/agent/themes/<item>` | one link per item |
 | `pi/settings.json`, `pi/mcp.json` | `~/.pi/agent/…` | deep-merged JSON |
+| `Brewfile` | Homebrew (macOS only) | a step runs `brew bundle install --no-upgrade` on each layer's file when something is missing |
 
 VS Code paths are under `~/.config/Code/User` on Linux and
 `~/Library/Application Support/Code/User` on macOS. clangd's are

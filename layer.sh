@@ -151,6 +151,27 @@ base_gterm_load()      { "$DOTFILES/scripts/gnome-terminal-profile.sh" load; }
 
 step "git submodules"        base_submodules_ok base_submodules_init
 step "fonts + terminal font" base_fonts_ok      base_fonts_install
+# Homebrew: install what any layer's Brewfile lists and is missing. Never
+# upgrades or removes. Skipped until Homebrew itself is installed.
+BREW=""
+for _b in "$(command -v brew || true)" /opt/homebrew/bin/brew /usr/local/bin/brew; do
+  if [[ -n $_b && -x $_b ]]; then BREW="$_b"; break; fi
+done
+unset _b
+base_brew_each() {
+  local l
+  for l in "${LAYERS[@]}"; do
+    if [[ -f $l/Brewfile ]]; then
+      "$BREW" bundle "$@" --no-upgrade --file "$l/Brewfile" || return 1
+    fi
+  done
+}
+base_brew_ok()      { base_brew_each check; }
+base_brew_install() { base_brew_each install; }
+if is_macos && [[ -n $BREW ]]; then
+  step "Homebrew packages"   base_brew_ok       base_brew_install
+fi
+
 # macOS gets Neovim from Homebrew (Brewfile) instead.
 if is_linux; then
   step "Neovim nightly"         base_nvim_ok   base_nvim_install
