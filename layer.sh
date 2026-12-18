@@ -143,6 +143,35 @@ render_authorized_keys() {
 }
 block "$HOME/.ssh/authorized_keys" top hash render_authorized_keys
 
+# ------------------------------------------------------------------- git ---
+# Every layer's git/config, included in order; host lines below win. Commits
+# are signed with the 1Password key cached by authorized_keys above (so keep
+# this after it), through the ssh-agent. Until there is a key, signing stays
+# off, since git would refuse to commit.
+render_git() {
+  local cache="$BUILD/authorized_keys"
+  render_lines "# $NOTE"
+  if [[ -s $cache ]]; then
+    render_lines '[user]' "	signingkey = \"key::$(head -n 1 "$cache")\"" \
+      '[commit]' '	gpgsign = true' '[tag]' '	gpgsign = true'
+  fi
+  render_lines '[include]'
+  render_each '	path = "%s"' git/config
+}
+block "$HOME/.gitconfig" top hash render_git
+
+# The 1Password app's "configure git signing" button writes its own signer to
+# ~/.gitconfig, which would win over the block and needs the app's SSH agent.
+base_git_signer_ok() {
+  ! git config --global --get-all gpg.ssh.program | grep -q 'op-ssh-sign'
+}
+base_git_signer_unset() {
+  git config --global --unset-all gpg.ssh.program 'op-ssh-sign'
+}
+if has_cmd git; then
+  step "git signing without the 1Password app" base_git_signer_ok base_git_signer_unset
+fi
+
 # ------------------------------------------------------- language tooling ---
 link lang/clang/.clang-format "$HOME/.clang-format"
 # clangd applies the fragments of a multi-document file in order.

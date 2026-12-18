@@ -51,6 +51,7 @@ vscode/               settings.json, keybindings.json -> VS Code's User dir
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
 ssh/op-agent.sh       -> ~/.ssh/op-agent.sh; loads SSH keys from 1Password
                       (op CLI) into the agent on ~/.ssh/agent.sock
+git/config            include'd from a block at the top of ~/.gitconfig
 lang/clang/.clang-format  -> ~/.clang-format (highest layer wins)
 lang/clangd/config.yaml   joined into the clangd user config (path per OS)
 agents/AGENTS.md      Global agent instructions, copied into blocks in
@@ -181,6 +182,11 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   `ssh/op-agent.sh --authorized-keys` at setup time and cached in the build
   dir. No public key lives in a repo, so a downstream layer's machines,
   signed in to their own account, authorize that account's key instead.
+- git signs commits and tags with that same key through the ssh-agent
+  (`ssh-keygen`, git's default signer), not the desktop app's `op-ssh-sign`;
+  a setup step drops that from `~/.gitconfig`. The agent must hold the key:
+  after a reboot, run any ssh/git fetch in a terminal before committing.
+  `user.name`/`user.email` and `allowed_signers` stay with the host.
 - New machine: install `op` and `jq` (NixOS: `nixos/templates`; macOS:
   Brewfile, jq ships with macOS), run `./setup.sh`, then any ssh/git command
   asks for the master password (and adds the account the first time).
@@ -275,6 +281,6 @@ Caveats / open items:
 - `agents/AGENTS.md` is a starter. Grow it with real preferences.
 - The macOS path has only been exercised with a stubbed `uname`, never on a
   real Mac.
-- Candidates to add later: git config (global gitignore, aliases), other terminal
+- Candidates to add later: more git config (global gitignore, aliases), other terminal
   configs, `.editorconfig`, rustfmt/ruff/prettier configs under
   `lang/`, a package bootstrap (apt list).

@@ -22,7 +22,8 @@ base (my-tooling)  →  downstream layers, in order  →  host layer  →  host'
 - **Host layer**: `~/.config/dotfiles/host/` (or `$DOTFILES_HOST_LAYER`), an
   untracked directory with the same layout, for one machine. Used if it
   exists.
-- **Host's own files**: shell rc files, `~/.ssh/config`, `~/.tmux.conf`,
+- **Host's own files**: shell rc files, `~/.ssh/config`, `~/.gitconfig`,
+  `~/.tmux.conf`,
   `~/.config/nvim/init.lua` and some others stay real files the host owns.
   setup keeps only a marked block inside them, and the host's lines outside
   the block win.
@@ -104,6 +105,7 @@ the host) overrides a lower one.
 | `ssh/config` | `~/.ssh/config` | each `Include`d, **highest layer first** (ssh keeps the first value) |
 | `ssh/op-agent.sh` | `~/.ssh/op-agent.sh` | **highest layer's file only** (symlink) |
 | (1Password, not a file) | `~/.ssh/authorized_keys` | block at the top: public key of the SSH Key item titled `$OP_AUTHORIZED_KEY_ITEM` (default "Personal") in the account op uses (`$OP_ACCOUNT`); sign the machine in to your own account to authorize your key |
+| `git/config` | `~/.gitconfig` | each `include`d in order; later wins. The block also turns on commit/tag signing with the 1Password key above, once it has been fetched; set `commit.gpgsign = false` in your file to opt out |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
@@ -131,7 +133,7 @@ starting with `.` (e.g. `.gitkeep`) are ignored.
 
 ### What each mechanism means for you
 
-- **Sourced / included / runtimepath** (shells, tmux, ssh, nvim): live. Edits
+- **Sourced / included / runtimepath** (shells, tmux, ssh, git, nvim): live. Edits
   to your files take effect in the next shell or editor without re-running
   setup. Adding a *new* file at a conventional path needs no setup run
   either, except for collection items, which need a link (run setup).
@@ -275,9 +277,9 @@ Example `layer.sh`:
 ```bash
 # layer.sh — targets added by work-dotfiles (sourced by my-tooling's setup).
 
-# git: every layer's git/config included from the host's ~/.gitconfig;
-# git applies includes in order and later values win.
-block "$HOME/.gitconfig" top hash render_each '[include] path = "%s"' git/config
+# tig: every layer's tig/tigrc sourced from the host's ~/.tigrc; tig applies
+# them in order and later values win.
+block "$HOME/.tigrc" top hash render_each 'source -q "%s"' tig/tigrc
 
 # Work CLI plugins, one link per plugin; higher layers can add or replace.
 link_each workcli/plugins "$HOME/.workcli/plugins"
@@ -293,7 +295,7 @@ That `step` calls `$LAYER` directly, which is fine because steps run while
 copy of the path.
 
 Declaring the same target twice with the same arguments is fine; it runs
-once. That lets two independent layers both add, say, git support. Declaring
+once. That lets two independent layers both add, say, tig support. Declaring
 the same `<dest>` with *different* arguments is a `CONFLICT` problem: you
 can't redirect or redefine a base target. If you really need to replace
 one, skip the lower layer's target with a layer-scoped `--skip` pattern

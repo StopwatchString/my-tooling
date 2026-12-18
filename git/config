@@ -1,0 +1,12 @@
+# git config shared across machines. setup.sh includes it (then any
+# downstream layers' git/config) from a block at the top of ~/.gitconfig;
+# the host's own lines below that block win. Identity (user.name, user.email)
+# stays in the host's file. The signing key and commit.gpgsign are in the
+# block itself, because the key comes from 1Password (see layer.sh).
+
+[gpg]
+	format = ssh
+[gpg "ssh"]
+	# Signs with the key ssh/op-agent.sh loaded into the ssh-agent, not through
+	# the 1Password desktop app (op-ssh-sign).
+	program = ssh-keygen
