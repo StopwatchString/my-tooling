@@ -3,8 +3,8 @@
  *
  * - Provider `home`: the server's live model list from `/v1/models`, or a
  *   built-in copy of it when the server can't be reached at startup. Today
- *   that is two models: `swift` (long context, the Swift fine-tune) and
- *   `megacapybara-agentic` (up to 12 agents at once on one card).
+ *   that is two models: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, the default,
+ *   across both cards) and `swift-qwen4-35b-a3b-nvfp4-1m` (faster, a copy per card).
  * - Event `before_agent_start`: adds a short `home_models` prompt section
  *   saying what the models are for and how many requests run at once.
  *
@@ -31,27 +31,27 @@ type ServerModel = {
 };
 
 // Used when the server is unreachable at startup, so the provider and its
-// models always exist. Keep in step with server:~/serve/ai/models.yaml.
+// models always exist. Keep in step with server:~/server/modules/services/ai/models.nix.
 const SAMPLING = { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 };
 const FALLBACK: ServerModel[] = [
 	{
-		id: "swift",
-		description: "Swift 1.5 Qwen3.8-27B NVFP4 on NInfer - full 256K context, vision, DFlash2, one copy per GPU",
-		use: "Everything: chat, coding, agents, long context, images. Send parallel requests freely; they spread over both GPUs.",
-		max_model_len: 262144,
-		max_concurrency: 2,
-		copies: 2,
+		id: "mistral5-nano-95b-a7b-mxfp4-1m",
+		description: "Mistral 5 Nano Preview 95B-A7B (MoE, 7B active), Mistral's native MXFP4 experts, full 1M context, vision, MTP drafting - llama.cpp, one copy across both GPUs",
+		use: "Everything: chat, coding, agents, long context (up to 1M tokens), images. One request at a time. reasoning_effort low / high (default) / max; other levels are mapped to the nearest.",
+		max_model_len: 1048576,
+		max_concurrency: 1,
+		copies: 1,
 		input: ["text", "image"],
 		thinking: "effort",
-		sampling: SAMPLING,
+		sampling: { temperature: 1.0, top_p: 1.0, min_p: 0.005 },
 	},
 	{
-		id: "megacapybara-agentic",
-		description: "MegaCapybara - Qwen3.8-27B Large (MXFP6), 12 agents sharing a 204K context pool, vision, DFlash2",
-		use: "Many parallel agents (up to 12 at once) with small to medium contexts. Not the Swift fine-tune; for one long task (over 200K) use swift.",
-		max_model_len: 203776,
-		max_concurrency: 12,
-		copies: 1,
+		id: "swift-qwen4-35b-a3b-nvfp4-1m",
+		description: "Swift Qwen4-35B-A3B (UkisAI's shorter-thinking fine-tune of Qwen4-35B-A3B, NVFP4 experts) on Basalt - full 1M context, vision, one copy per GPU",
+		use: "Fast and parallel: 2 requests per copy, a copy per GPU. Loading it evicts the Mistral model. Tuned for reasoning_effort xhigh.",
+		max_model_len: 1048576,
+		max_concurrency: 2,
+		copies: 2,
 		input: ["text", "image"],
 		thinking: "effort",
 		sampling: SAMPLING,

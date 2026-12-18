@@ -1,6 +1,6 @@
 {
   "defaultProvider": "home",
-  "defaultModel": "swift",
+  "defaultModel": "mistral5-nano-95b-a7b-mxfp4-1m",
   "quietStartup": "header",
   "compaction": {
     "enabled": false

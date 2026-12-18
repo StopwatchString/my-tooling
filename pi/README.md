@@ -38,7 +38,7 @@ the live file has drifted.
 | Key | Value | Purpose |
 |---|---|---|
 | `defaultProvider` | `home` | start on the home model server (`home-models.ts`) |
-| `defaultModel` | `swift` | its primary model |
+| `defaultModel` | `mistral5-nano-95b-a7b-mxfp4-1m` | its primary model |
 | `quietStartup` | `"header"` | keep the header (`header.ts`, which also lists the context files) but hide pi's startup listings ([Context], [Skills], [Extensions], ...); warnings still show. `pi --verbose` brings the listings back for one run |
 | `compaction.enabled` | `false` | no auto-compaction; run `/compact` by hand when the context fills up |
 | `theme` | `claude-light/claude-dark` | Claude Code's colours (`themes/`), light or dark to match the terminal |
@@ -61,8 +61,9 @@ servers every machine should have here.
 ## Contents
 
 - `extensions/home-models.ts`: the home model server (server, `~/serve/ai`)
-  as provider `home`: `swift` (full 256K context, vision, a copy on each GPU
-  behind one endpoint, 4 requests at once, more queue). Reads the live list
+  as provider `home`: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, full 1M context,
+  vision, one copy across both GPUs, one request at a time, more queue) and
+  `swift-qwen4-35b-a3b-nvfp4-1m` (faster, a copy per GPU; loading it evicts Mistral). Reads the live list
   from `/v1/models`, falling back to a built-in copy if the server is
   unreachable, and adds a `home_models` system-prompt section. The key comes
   from `$HOME_AI_KEY`, which the `pi` shell function
@@ -186,7 +187,7 @@ servers every machine should have here.
     you. `/safe-model` picks the checking model from pi's models (default: the
     session's); the choice is saved in `~/.pi/agent/modes.json`. The footer
     shows the checking model and how many calls it let run and blocked
-    (`⏵⏵ safe mode · swift · ✓ 12 ✗ 1`), counted across subagents since pi
+    (`⏵⏵ safe mode · mistral5-nano-95b-a7b-mxfp4-1m · ✓ 12 ✗ 1`), counted across subagents since pi
     started.
   - `⏵⏵ unsafe` (red): stock pi, nothing checked. Every start begins here.
   The mode applies to subagents too, survives `/reload`, and is added to the
