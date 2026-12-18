@@ -6,8 +6,8 @@
 
 Include ~/.ssh/config.local
 
-Host plato
-  HostName plato.lab.masonspeck.com
+Host desktop
+  HostName desktop.lab.masonspeck.com
   User mspeck
   ForwardAgent yes
 
