@@ -149,8 +149,6 @@ base_submodules_ok() {
 base_submodules_init() { git -C "$DOTFILES" submodule update --init --depth 1; }
 base_fonts_ok()        { "$DOTFILES/scripts/install-fonts.sh" --check; }
 base_fonts_install()   { "$DOTFILES/scripts/install-fonts.sh"; }
-base_nvim_ok()         { "$DOTFILES/scripts/install-nvim.sh" --check; }
-base_nvim_install()    { "$DOTFILES/scripts/install-nvim.sh"; }
 base_gterm_ok()        { "$DOTFILES/scripts/gnome-terminal-profile.sh" check; }
 base_gterm_load()      { "$DOTFILES/scripts/gnome-terminal-profile.sh" load; }
 
@@ -177,8 +175,6 @@ if is_macos && [[ -n $BREW ]]; then
   step "Homebrew packages"   base_brew_ok       base_brew_install
 fi
 
-# macOS gets Neovim from Homebrew (Brewfile) instead.
 if is_linux; then
-  step "Neovim nightly"         base_nvim_ok   base_nvim_install
   step "GNOME Terminal profile" base_gterm_ok  base_gterm_load
 fi

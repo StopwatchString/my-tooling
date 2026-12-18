@@ -69,8 +69,8 @@ pi/                   pi coding agent config (formerly ~/dev/pi-harness); see
                       ~/.pi/agent/<dir>/; settings.json, mcp.json are merged.
                       Kept minimal on purpose: the home model server, MCP
                       servers, skills. Machine-specific bits stay untracked.
-scripts/              Standalone utilities, not linked (install-nvim.sh,
-                      nvidia-nix-link.sh, install-fonts.sh,
+scripts/              Standalone utilities, not linked
+                      (nvidia-nix-link.sh, install-fonts.sh,
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
 nixos/templates/      Reference NixOS configuration.nix, not linked
@@ -100,7 +100,7 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
     setting; a `null` value deletes the key, so a higher layer can drop a
     lower layer's key. Needs `jq`.
   - `step <name> <check fn> <apply fn>`: setup that isn't a file (git
-    submodules, fonts + terminal font, Neovim nightly, GNOME Terminal
+    submodules, fonts + terminal font, GNOME Terminal
     profile, missing Homebrew packages on macOS). The apply only runs when
     the check fails. Scripts that back a step take a `--check`/`check` mode
     that changes nothing and exits 0 when already done.
@@ -168,13 +168,9 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 
 ## nvim notes
 
-- On Linux, Neovim itself is the **nightly** build (distro repos only ship
-  releases). On macOS it comes from Homebrew (`Brewfile`) and the nightly
-  step is skipped. `scripts/install-nvim.sh`, run as a setup step, unpacks the
-  GitHub `nightly` tarball to `~/.local/opt/nvim-nightly` and links
-  `~/.local/bin/nvim`; no sudo. Its check compares `nvim --version` with the
-  release notes, so re-running `./setup.sh` updates nvim when a newer nightly
-  is out.
+- This repo doesn't install Neovim on Linux; it comes from the system
+  (distro package, NixOS config). On macOS it's in the `Brewfile`. The
+  config needs 0.12+ (`vim.pack`).
 - `lua/utils.lua` has `is_linux`, `is_macos`, `pick_by_os({ linux=, macos= })`.
 - Modules load through `safety.checked_require`, so one broken module doesn't
   take down the whole config.
