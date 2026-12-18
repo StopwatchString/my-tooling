@@ -21,3 +21,7 @@ if has_cmd nvim; then
 fi
 
 export DEV="$HOME/dev"
+
+# 1Password CLI signs in by itself (master password, see the op wrapper in
+# functions.sh), never through the desktop app, even while the app runs.
+export OP_BIOMETRIC_UNLOCK_ENABLED=false

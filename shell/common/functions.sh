@@ -34,26 +34,48 @@ prune-binaries() {
   esac
 }
 
+# 1Password CLI on its own, never through the desktop app (that integration
+# is turned off in env.sh). A session is a token in OP_SESSION_<account> that
+# expires after 30 idle minutes, so nothing can carry it over a reboot. When
+# there's no live session and a terminal is at hand, this asks for the master
+# password (first time on a machine op offers to add the account), then keeps
+# the token in $XDG_RUNTIME_DIR (this user only, cleared at logout/reboot) so
+# other shells and tmux panes reuse it. Without a terminal it just runs op.
+_op_session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"
+if has_cmd op; then
+  op() {
+    case "${1:-}" in
+      signin|account|update|completion|help|--help|-h|--version|-v|"")
+        command op "$@"; return ;;
+      signout)
+        command op "$@"
+        local rc=$? v
+        rm -f "$_op_session_file"
+        for v in $(env | sed -n 's/^\(OP_SESSION_[A-Za-z0-9_]*\)=.*/\1/p'); do
+          unset "$v"
+        done
+        return $rc ;;
+    esac
+    [ -f "$_op_session_file" ] && . "$_op_session_file"
+    if ! command op whoami >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
+      local session
+      if session="$(command op signin </dev/tty 2>/dev/tty)"; then
+        (umask 077 && printf '%s\n' "$session" >"$_op_session_file")
+        eval "$session"
+      fi
+    fi
+    command op "$@"
+  }
+fi
+
 # pi with the home model server's key pulled from 1Password into the env for
 # that run only (pi/extensions/home-models.ts reads $HOME_AI_KEY). Skipped when
 # HOME_AI_KEY is already set or `op` isn't installed (socrates itself needs no key).
 # Override the item with HOME_AI_KEY_REF in ~/.config/shell/local.sh.
-# Over ssh, op's desktop-app integration would wait on an unlock prompt shown
-# on this machine's screen (agent forwarding doesn't cover op), so it's turned
-# off there and op signs in on the terminal instead (master password; first
-# time on a machine it offers to add the account). The session token is
-# exported into the calling shell, so later runs there don't ask again.
+# The op wrapper above asks for the master password if there's no session.
 pi() {
   if [ -z "${HOME_AI_KEY:-}" ] && has_cmd op; then
     local key ref="${HOME_AI_KEY_REF:-op://Personal/home-ai-server/credential}"
-    if [ -n "${SSH_CONNECTION:-}" ]; then
-      local OP_BIOMETRIC_UNLOCK_ENABLED=false
-      export OP_BIOMETRIC_UNLOCK_ENABLED
-      if ! op whoami >/dev/null 2>&1; then
-        local session
-        session="$(op signin)" && eval "$session"
-      fi
-    fi
     if key="$(op read "$ref" </dev/null 2>/dev/null)"; then
       HOME_AI_KEY="$key" command pi "$@"
       return
