@@ -62,6 +62,7 @@ in
 
   environment.systemPackages = with pkgs; [
      git
+     jq
      lua-language-server
      nixd
   ];
@@ -75,6 +76,11 @@ in
   };
 
   programs.nano.enable = false;
+
+  # 1Password CLI (op), used by the dotfiles for SSH keys (ssh/op-agent.sh,
+  # which also needs jq). The desktop app is optional: _1password-gui.
+  programs._1password.enable = true;
+  # programs._1password-gui = { enable = true; polkitPolicyOwners = [ "mspeck" ]; };
 
   # Enable the OpenSSH daemon.
   services.openssh.enable = true;

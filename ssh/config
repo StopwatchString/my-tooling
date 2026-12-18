@@ -22,12 +22,20 @@ Host macbook
   User masonspeck
   ForwardAgent yes
 
-# Agent selection. Use the local 1Password agent only in a local session
-# where its socket exists. Inside an ssh session (SSH_CONNECTION set) the
-# forwarded agent in $SSH_AUTH_SOCK wins instead; otherwise 1Password would
-# pop a GUI approval prompt that nobody connected remotely can answer.
-Match exec 'test -z "$SSH_CONNECTION" -a -S ~/.1password/agent.sock'
+# Agent selection (see AGENTS.md "SSH notes").
+# - After `op-desktop on` (OP_DESKTOP set): the 1Password desktop app's
+#   agent, Linux or macOS socket, if the app is running.
+# - Otherwise the plain ssh-agent on ~/.ssh/agent.sock, which
+#   ~/.ssh/op-agent.sh (ssh/op-agent.sh) starts and stocks with the SSH keys
+#   from 1Password through the op CLI, asking for the master password on the
+#   terminal when it's empty.
+# - Except in an ssh session with a forwarded agent that holds keys: that
+#   one ($SSH_AUTH_SOCK) is used as is.
+Match exec 'test -n "$OP_DESKTOP" -a -S ~/.1password/agent.sock'
   IdentityAgent ~/.1password/agent.sock
 
-Match exec 'test -z "$SSH_CONNECTION" -a -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock'
+Match exec 'test -n "$OP_DESKTOP" -a -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock'
   IdentityAgent "~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"
+
+Match exec '! { test -n "$SSH_CONNECTION" && ssh-add -l >/dev/null 2>&1; } && ~/.ssh/op-agent.sh'
+  IdentityAgent ~/.ssh/agent.sock

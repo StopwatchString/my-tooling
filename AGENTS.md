@@ -49,6 +49,9 @@ zed/                  settings.json, keymap.json -> ~/.config/zed/ (both
 vscode/               settings.json, keybindings.json -> VS Code's User dir
                       (VS Code's own saves land in the repo)
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
+ssh/op-agent.sh       -> ~/.ssh/op-agent.sh; loads SSH keys from 1Password
+                      (op CLI) into the agent on ~/.ssh/agent.sock
+ssh/authorized_keys   joined into a block at the top of ~/.ssh/authorized_keys
 lang/clang/.clang-format  -> ~/.clang-format (highest layer wins)
 lang/clangd/config.yaml   joined into the clangd user config (path per OS)
 agents/AGENTS.md      Global agent instructions, copied into blocks in
@@ -159,10 +162,25 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 
 ## SSH notes
 
-- `ssh/config` picks the 1Password agent socket (Linux or macOS path) only in
-  a local session. Inside an ssh session (`$SSH_CONNECTION` set) it leaves
-  `$SSH_AUTH_SOCK`, i.e. the forwarded agent, alone; otherwise the desktop
-  1Password app would raise a GUI approval prompt nobody remote can answer.
+- 1Password goes through the `op` CLI by default, not the desktop app, on
+  every machine, app installed or not (`OP_BIOMETRIC_UNLOCK_ENABLED=false`
+  in `shell/common/env.sh`; the `op` wrapper in `functions.sh` asks for the
+  master password when there's no session and caches it in
+  `$XDG_RUNTIME_DIR`). `op-desktop on` switches one shell (op and ssh) to
+  the desktop app; `op-desktop off` switches back.
+- `ssh/config` runs `~/.ssh/op-agent.sh` (`ssh/op-agent.sh`) through a
+  `Match exec` before every connection and uses the plain ssh-agent on
+  `~/.ssh/agent.sock`. The script starts that agent if needed and, when it's
+  empty and there's a terminal, signs in to `op` and loads every "SSH Key"
+  item; they stay until reboot, `ssh-add -D` or `op signout`. Agents without
+  a terminal (Claude Code's shell) can use the keys once they're loaded.
+  Skipped inside an ssh session whose forwarded agent holds keys, and after
+  `op-desktop on` while the app's agent socket exists.
+- `ssh/authorized_keys` (your public key) is joined into a block at the top
+  of `~/.ssh/authorized_keys` on every machine.
+- New machine: install `op` and `jq` (NixOS: `nixos/templates`; macOS:
+  Brewfile, jq ships with macOS), run `./setup.sh`, then any ssh/git command
+  asks for the master password (and adds the account the first time).
 - ssh takes the first value per option, so host blocks go above the agent
   `Match` blocks. Check resolution with `ssh -G <host>`.
 

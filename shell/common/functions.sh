@@ -34,13 +34,14 @@ prune-binaries() {
   esac
 }
 
-# 1Password CLI on its own, never through the desktop app (that integration
-# is turned off in env.sh). A session is a token in OP_SESSION_<account> that
-# expires after 30 idle minutes, so nothing can carry it over a reboot. When
-# there's no live session and a terminal is at hand, this asks for the master
-# password (first time on a machine op offers to add the account), then keeps
-# the token in $XDG_RUNTIME_DIR (this user only, cleared at logout/reboot) so
-# other shells and tmux panes reuse it. Without a terminal it just runs op.
+# 1Password CLI on its own, not through the desktop app (that integration is
+# off in env.sh; see op-desktop below). A session is a token in
+# OP_SESSION_<account> that expires after 30 idle minutes, so nothing can
+# carry it over a reboot. When there's no live session and a terminal is at
+# hand, this asks for the master password (first time on a machine op offers
+# to add the account), then keeps the token in $XDG_RUNTIME_DIR (this user
+# only, cleared at logout/reboot) so other shells and tmux panes reuse it.
+# Without a terminal it just runs op.
 _op_session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"
 if has_cmd op; then
   op() {
@@ -51,13 +52,16 @@ if has_cmd op; then
         command op "$@"
         local rc=$? v
         rm -f "$_op_session_file"
+        # Also drop the SSH keys ssh/op-agent.sh loaded from 1Password.
+        SSH_AUTH_SOCK="$HOME/.ssh/agent.sock" ssh-add -D >/dev/null 2>&1
         for v in $(env | sed -n 's/^\(OP_SESSION_[A-Za-z0-9_]*\)=.*/\1/p'); do
           unset "$v"
         done
         return $rc ;;
     esac
+    [ -n "${OP_DESKTOP:-}" ] && { command op "$@"; return; }
     [ -f "$_op_session_file" ] && . "$_op_session_file"
-    if ! command op whoami >/dev/null 2>&1 && { : </dev/tty; } 2>/dev/null; then
+    if ! command op whoami >/dev/null 2>&1 && { true </dev/tty; } 2>/dev/null; then
       local session
       if session="$(command op signin </dev/tty 2>/dev/tty)"; then
         (umask 077 && printf '%s\n' "$session" >"$_op_session_file")
@@ -67,6 +71,23 @@ if has_cmd op; then
     command op "$@"
   }
 fi
+
+# op-desktop on|off|status: in this shell, let op and ssh go through the
+# 1Password desktop app (its CLI integration and SSH agent, which must be
+# switched on in the app's settings), or back to the CLI-only default.
+op-desktop() {
+  case "${1:-status}" in
+    on) export OP_DESKTOP=1 OP_BIOMETRIC_UNLOCK_ENABLED=true ;;
+    off) unset OP_DESKTOP; export OP_BIOMETRIC_UNLOCK_ENABLED=false ;;
+    status) ;;
+    *) echo "usage: op-desktop on|off|status" >&2; return 2 ;;
+  esac
+  if [ -n "${OP_DESKTOP:-}" ]; then
+    echo "op and ssh: 1Password desktop app"
+  else
+    echo "op and ssh: op CLI (master password)"
+  fi
+}
 
 # pi with the home model server's key pulled from 1Password into the env for
 # that run only (pi/extensions/home-models.ts reads $HOME_AI_KEY). Skipped when

@@ -1,0 +1,3 @@
+# Public keys allowed to log in to every machine that runs setup.sh, one per
+# line. Joined into a block at the top of ~/.ssh/authorized_keys; per-machine
+# keys go below that block.

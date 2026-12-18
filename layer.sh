@@ -111,6 +111,10 @@ render_ssh() {
   render_each 'Include "%s"' ssh/config reverse
 }
 block "$HOME/.ssh/config" bottom hash render_ssh
+# Run by a Match exec in ssh/config before every connection.
+link ssh/op-agent.sh "$HOME/.ssh/op-agent.sh"
+# Keys every machine accepts (yours from 1Password); host keys go below.
+block "$HOME/.ssh/authorized_keys" top hash render_concat ssh/authorized_keys '# from %s'
 
 # ------------------------------------------------------- language tooling ---
 link lang/clang/.clang-format "$HOME/.clang-format"

@@ -102,6 +102,8 @@ the host) overrides a lower one.
 | `shell/zsh/env.zsh` | every zsh, incl. scripts (`~/.zshenv`) | sourced per layer |
 | `tmux/tmux.conf` | `~/.tmux.conf` | each `source-file`d in order; later wins |
 | `ssh/config` | `~/.ssh/config` | each `Include`d, **highest layer first** (ssh keeps the first value) |
+| `ssh/op-agent.sh` | `~/.ssh/op-agent.sh` | **highest layer's file only** (symlink) |
+| `ssh/authorized_keys` | `~/.ssh/authorized_keys` | every layer's lines joined into a block at the top |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
