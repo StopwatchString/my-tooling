@@ -22,7 +22,8 @@ Don't register packages or put files in `~/.pi/agent/` directly; everything
 goes here.
 
 `.pi-sdk` (gitignored) is a symlink to the installed pi release's
-`node_modules`. It exists only for type-checking and for reading docs.
+`node_modules` (for a Homebrew pi, a directory of links laid out the same
+way). It exists only for type-checking and for reading docs.
 
 ## pi reference docs
 
