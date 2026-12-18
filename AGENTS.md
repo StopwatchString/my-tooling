@@ -188,7 +188,8 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   after a reboot, run any ssh/git fetch in a terminal before committing.
   `user.name`/`user.email` and `allowed_signers` stay with the host.
 - New machine: install `op` and `jq` (NixOS: `nixos/templates`; macOS:
-  Brewfile, jq ships with macOS), run `./setup.sh`, then any ssh/git command
+  Brewfile, jq ships with macOS), and pi if wanted (see `pi/README.md`),
+  run `./setup.sh`, then any ssh/git command
   asks for the master password (and adds the account the first time).
 - ssh takes the first value per option, so host blocks go above the agent
   `Match` blocks. Check resolution with `ssh -G <host>`.

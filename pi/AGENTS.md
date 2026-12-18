@@ -21,9 +21,10 @@ dev-setup.sh      links .pi-sdk and installs typescript (type-checking only)
 Don't register packages or put files in `~/.pi/agent/` directly; everything
 goes here.
 
-`.pi-sdk` (gitignored) is a symlink to the installed pi release's
-`node_modules` (for a Homebrew pi, a directory of links laid out the same
-way). It exists only for type-checking and for reading docs.
+`.pi-sdk` (gitignored) points at the installed pi's `node_modules`: a
+symlink to pi's managed release, or for a Nix or Homebrew pi a directory of
+links into the package laid out the same way (`dev-setup.sh`). It exists only
+for type-checking and for reading docs.
 
 ## pi reference docs
 

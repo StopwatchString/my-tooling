@@ -65,6 +65,9 @@ in
      jq
      lua-language-server
      nixd
+     # pi coding agent (config in ../../pi). From unstable: the stable branch
+     # trails pi's frequent releases. `pi update` can't change a Nix install.
+     unstable.pi-coding-agent
   ];
 
   programs.neovim = {

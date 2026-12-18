@@ -11,6 +11,21 @@ anything for a single machine stay untracked in `~/.pi/agent/` or
 
 Formerly the separate `~/dev/pi-harness` repo, which is retired.
 
+## Installing pi
+
+This repo configures pi; it doesn't install it.
+
+- **NixOS:** the `pi-coding-agent` package, in `environment.systemPackages`
+  (`../nixos/templates/configuration.nix` takes it from unstable; the home
+  server's flake has it in `modules/base.nix`). Update it with the system;
+  `pi update` can't. Don't also keep pi's own launcher in `~/.local/bin`: it
+  comes first in PATH and hides the Nix one.
+- **macOS:** Homebrew's `pi-coding-agent`, in the `../Brewfile`. Update it
+  with `brew upgrade`.
+- **Elsewhere (Ubuntu):** pi's installer, which keeps releases in
+  `~/.pi/agent/install/` and a launcher at `~/.local/bin/pi`; `pi update`
+  updates it.
+
 ## How it's wired
 
 | Repo path | In `~/.pi/agent/` | How |
@@ -246,6 +261,12 @@ Not tracked (machine-local or secret, stay in `~/.pi/agent/`): `auth.json`,
 
 ```bash
 npm run check   # links .pi-sdk, installs typescript once, type-checks extensions
+```
+
+It needs Node.js. On NixOS without it installed:
+
+```bash
+nix shell nixpkgs#nodejs -c npm run check
 ```
 
 See `AGENTS.md` for conventions.
