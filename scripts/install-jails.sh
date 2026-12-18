@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build Jails, the Jai language server, from source with the local Jai
 # compiler. patches/jails-jai-0.3.patch ports it to beta 0.3 (removed
-# backticked defer) and teaches its parser the new scope syntax.
+# backticked defer) and teaches its parser the new scope syntax. It also makes
+# Jails check the program a saved file belongs to when jails.json names no
+# build_root, and adds "standalone_files": true for folders of separate programs.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
