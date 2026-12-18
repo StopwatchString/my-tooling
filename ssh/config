@@ -11,8 +11,8 @@ Host plato
   User mspeck
   ForwardAgent yes
 
-Host socrates
-  HostName socrates.lab.masonspeck.com
+Host server
+  HostName server.lab.masonspeck.com
   User mspeck
   ForwardAgent yes
 

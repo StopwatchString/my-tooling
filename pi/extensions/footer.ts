@@ -2,7 +2,7 @@
  * Footer: one line in the style of the Claude Code status line
  * (claude/statusline.sh), in place of pi's two-line footer.
  *
- *   mspeck@socrates:~/my-tooling · swift (medium) · ctx 8%
+ *   mspeck@server:~/my-tooling · swift (medium) · ctx 8%
  *
  * - Event `session_start`: installs the footer (TUI only).
  * - Events `model_select`, `thinking_level_select`, `message_end`: re-render.

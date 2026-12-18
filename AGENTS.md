@@ -231,7 +231,7 @@ Done (branch `dotfiles-overhaul`):
   `hideThinkingBlock`; pi-only instructions in `APPEND_SYSTEM.md`). Left out
   on purpose: the old router-specific pieces (models.json,
   local-models/model-autostart/second-opinion extensions, the swift-serve
-  skill, `ai.sh` shell helpers). The home model server (socrates,
+  skill, `ai.sh` shell helpers). The home model server (server,
   `~/serve/ai`) came back as `pi/extensions/home-models.ts`, since every
   LAN machine uses it.
   `setup.sh` relinks its old symlinks, backs up the old `extensions/` dir and

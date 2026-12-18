@@ -113,15 +113,15 @@ pi() {
   command pi "$@"
 }
 
-# Switch what the home model server (socrates, ~/serve/ai) has loaded, from any
-# machine: runs its `ai` CLI over ssh (locally on socrates itself). Modes:
+# Switch what the home model server (server, ~/serve/ai) has loaded, from any
+# machine: runs its `ai` CLI over ssh (locally on server itself). Modes:
 #   swift    swift on both GPUs (the default, as at boot)
 #   mixed    swift on GPU 0, megacapybara-agentic (12 agents) on GPU 1
 #   agents   megacapybara-agentic on both GPUs (24 agents)
 #   status   what is loaded (also with no mode)
 # Override the host with AI_HOST (an ssh alias) in ~/.config/shell/local.sh.
 ai-mode() {
-  local host="${AI_HOST:-socrates}" cmd
+  local host="${AI_HOST:-server}" cmd
   case "${1:-status}" in
     swift) cmd="start" ;;
     mixed) cmd="use swift@0 megacapybara-agentic@1" ;;

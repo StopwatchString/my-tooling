@@ -1,5 +1,5 @@
 /**
- * Home model server (socrates, ~/serve/ai on the LAN) as the `home` provider.
+ * Home model server (server, ~/serve/ai on the LAN) as the `home` provider.
  *
  * - Provider `home`: the server's live model list from `/v1/models`, or a
  *   built-in copy of it when the server can't be reached at startup. Today
@@ -11,7 +11,7 @@
  * Key: $HOME_AI_KEY. The `pi` shell function (shell/common/functions.sh)
  * fills it from 1Password (op://homelab/ai-router/pi) for each run; it is
  * never stored in a file. $HOME_AI_URL overrides the default
- * https://ai.lab.masonspeck.com (Caddy on OPNsense in front of socrates:8000).
+ * https://ai.lab.masonspeck.com (Caddy on OPNsense in front of server:8000).
  */
 import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
 
@@ -31,7 +31,7 @@ type ServerModel = {
 };
 
 // Used when the server is unreachable at startup, so the provider and its
-// models always exist. Keep in step with socrates:~/serve/ai/models.yaml.
+// models always exist. Keep in step with server:~/serve/ai/models.yaml.
 const SAMPLING = { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 };
 const FALLBACK: ServerModel[] = [
 	{
@@ -62,7 +62,7 @@ function serverUrl(): string {
 	return (process.env.HOME_AI_URL || URL_DEFAULT).replace(/\/+$/, "");
 }
 
-/** HOME_AI_KEY; without it only loopback on socrates works (the router trusts it). */
+/** HOME_AI_KEY; without it only loopback on server works (the router trusts it). */
 function apiKey(): string {
 	return process.env.HOME_AI_KEY || "local";
 }
