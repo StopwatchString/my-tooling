@@ -18,6 +18,10 @@ local function configure_lua()
     vim.lsp.enable('lua_ls')
 end
 
+local function configure_cpp()
+    vim.lsp.enable('clice')
+end
+
 local function configure_jai()
     vim.filetype.add({
         extension = {
@@ -113,6 +117,7 @@ end
 
 function M.setup()
     configure_lua()
+    configure_cpp()
     configure_jai()
     configure_nix()
 

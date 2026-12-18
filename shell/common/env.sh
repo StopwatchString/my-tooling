@@ -10,6 +10,8 @@ path_prepend() {
 }
 
 path_prepend "$HOME/go/bin"
+# Jails finds the Jai compiler (jai-macos / jai-linux) through PATH.
+path_prepend "$HOME/dev/jai/bin"
 path_prepend "$HOME/.local/bin"
 export PATH
 

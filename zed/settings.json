@@ -70,6 +70,18 @@
       }
     }
   },
+  // clice replaces clangd. It reads compile_commands.json from the project
+  // root; scripts/install-clice.sh puts the server on PATH.
+  // jails (Jai) also comes from PATH.
+  "auto_install_extensions": {
+    "clice": true,
+    "jai": true
+  },
+  "languages": {
+    "C": { "language_servers": ["clice", "!clangd", "..."] },
+    "C++": { "language_servers": ["clice", "!clangd", "..."] },
+    "Jai": { "language_servers": ["jails", "..."] }
+  },
   "vim_mode": true,
   "base_keymap": "Zed",
   "ui_font_size": 16,

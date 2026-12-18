@@ -74,6 +74,7 @@ pi/                   pi coding agent config (formerly ~/dev/pi-harness); see
                       servers, skills. Machine-specific bits stay untracked.
 scripts/              Standalone utilities, not linked
                       (nvidia-nix-link.sh, install-fonts.sh,
+                      install-clice.sh (C/C++ LSP; re-run to upgrade),
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
 Brewfile              macOS Homebrew packages; a setup step installs what's
