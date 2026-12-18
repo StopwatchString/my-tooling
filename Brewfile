@@ -6,6 +6,8 @@ brew "git"
 brew "llama.cpp"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
+# Tools for the WireGuard secure network tunnel
+brew "wireguard-tools"
 # Password manager that keeps all passwords secure behind one password
 cask "1password"
 # Command-line interface for 1Password
