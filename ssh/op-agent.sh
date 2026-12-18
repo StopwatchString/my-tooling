@@ -1,27 +1,70 @@
 #!/bin/sh
-# Keep a plain ssh-agent on ~/.ssh/agent.sock stocked with the SSH keys from
-# 1Password, via the op CLI rather than the desktop app. ssh/config runs this
-# before every local ssh connection (git included) and points IdentityAgent at
-# the socket when it exits 0.
+# SSH keys from 1Password via the op CLI rather than the desktop app.
 #
-# - No agent on the socket (first use, after a reboot): start one.
-# - Agent has no keys and a terminal is at hand: sign in to op (master
-#   password, the same cached session as the op shell wrapper in
-#   shell/common/functions.sh), then load every "SSH Key" item. They stay
-#   loaded until reboot, `ssh-add -D` or `op signout`.
-# - No terminal (an editor's background fetch): load nothing, ask nothing.
+# op-agent.sh
+#   Keep a plain ssh-agent on ~/.ssh/agent.sock stocked with every "SSH Key"
+#   item. ssh/config runs this before each connection (git included) and
+#   points IdentityAgent at the socket when it exits 0.
+#   - No agent on the socket (first use, after a reboot): start one.
+#   - Agent has no keys and a terminal is at hand: sign in to op (master
+#     password, the same cached session as the op shell wrapper in
+#     shell/common/functions.sh) and load the keys. They stay loaded until
+#     reboot, `ssh-add -D` or `op signout`.
+#   - No terminal (an editor's background fetch): load nothing, ask nothing.
+#
+# op-agent.sh --authorized-keys [--no-prompt]
+#   Print the public key of the SSH Key item titled $OP_AUTHORIZED_KEY_ITEM
+#   (default "Personal") in the account op uses ($OP_ACCOUNT, else op's
+#   default), for setup.sh's block in ~/.ssh/authorized_keys. Signs in on
+#   the terminal unless --no-prompt. Exits 1 if it can't get one.
 #
 # Linked to ~/.ssh/op-agent.sh by setup.sh. Run it by hand to load the keys.
 
 set -u
 
-case "${1:-}" in
-  -h|--help)
-    sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
-    exit 0 ;;
-  "") ;;
-  *) echo "usage: $0 [-h]" >&2; exit 2 ;;
-esac
+mode=agent prompt=1
+while [ $# -gt 0 ]; do
+  case "$1" in
+    -h|--help) sed -n '2,21p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    --authorized-keys) mode=pubkeys ;;
+    --no-prompt) prompt=0 ;;
+    *) echo "usage: $0 [--authorized-keys [--no-prompt]] [-h]" >&2; exit 2 ;;
+  esac
+  shift
+done
+
+# op_ready <why>: true once op has a live session. Reuses the session file
+# the op wrapper in shell/common/functions.sh keeps; signs in on the terminal
+# (saying <why>) if allowed and there's no live session.
+op_ready() {
+  command -v op >/dev/null 2>&1 || return 1
+  OP_BIOMETRIC_UNLOCK_ENABLED=false
+  export OP_BIOMETRIC_UNLOCK_ENABLED
+  session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"
+  [ -f "$session_file" ] && . "$session_file"
+  op whoami >/dev/null 2>&1 && return 0
+  [ "$prompt" = 1 ] || return 1
+  { true </dev/tty; } 2>/dev/null || return 1
+  echo "$1" >/dev/tty
+  session="$(op signin </dev/tty 2>/dev/tty)" || return 1
+  eval "$session"
+  if ! op whoami >/dev/null 2>/dev/tty; then
+    echo "1Password sign-in didn't take; try again, or run op signin" >/dev/tty
+    return 1
+  fi
+  (umask 077 && printf '%s\n' "$session" >"$session_file")
+}
+
+if [ "$mode" = pubkeys ]; then
+  op_ready "setup: signing in to 1Password for your authorized SSH key" || exit 1
+  ref="$(op item list --categories "SSH Key" --format json \
+    | jq -r --arg t "${OP_AUTHORIZED_KEY_ITEM:-Personal}" \
+      'map(select(.title == $t)) | .[0] // empty | "op://\(.vault.id)/\(.id)/public key"')"
+  [ -n "$ref" ] || exit 1
+  key="$(op read "$ref")" && [ -n "$key" ] || exit 1
+  printf '%s\n' "$key"
+  exit 0
+fi
 
 sock="$HOME/.ssh/agent.sock"
 SSH_AUTH_SOCK="$sock"
@@ -37,21 +80,8 @@ case $? in
 esac
 
 # Below here only with a terminal; ssh still uses the (empty) agent.
-command -v op >/dev/null 2>&1 || exit 0
-{ true </dev/tty; } 2>/dev/null || exit 0
+op_ready "ssh: signing in to 1Password to load your SSH keys" || exit 0
 exec 3>/dev/tty
-
-# Same session file as the op wrapper in shell/common/functions.sh.
-OP_BIOMETRIC_UNLOCK_ENABLED=false
-export OP_BIOMETRIC_UNLOCK_ENABLED
-session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"
-[ -f "$session_file" ] && . "$session_file"
-if ! op whoami >/dev/null 2>&1; then
-  echo "ssh: signing in to 1Password to load your SSH keys" >&3
-  session="$(op signin </dev/tty 2>&3)" || exit 0
-  (umask 077 && printf '%s\n' "$session" >"$session_file")
-  eval "$session"
-fi
 
 # One reference per line ("private key" has a space in it).
 op item list --categories "SSH Key" --format json 2>&3 \

@@ -113,8 +113,35 @@ render_ssh() {
 block "$HOME/.ssh/config" bottom hash render_ssh
 # Run by a Match exec in ssh/config before every connection.
 link ssh/op-agent.sh "$HOME/.ssh/op-agent.sh"
-# Keys every machine accepts (yours from 1Password); host keys go below.
-block "$HOME/.ssh/authorized_keys" top hash render_concat ssh/authorized_keys '# from %s'
+
+# The public key every machine accepts comes from 1Password, never a repo:
+# the SSH Key item titled $OP_AUTHORIZED_KEY_ITEM (default "Personal") in the
+# account op uses ($OP_ACCOUNT, else op's default). A machine signed in to
+# another account (a downstream layer's) gets that account's key. Only an
+# install run asks for the master password; otherwise, or when op can't
+# answer, the last key fetched (cached in the build dir) is used.
+render_authorized_keys() {
+  local cache="$BUILD/authorized_keys" script="" key="" l
+  local flags=--no-prompt
+  for l in "${LAYERS[@]}"; do
+    if [[ -f $l/ssh/op-agent.sh ]]; then script="$l/ssh/op-agent.sh"; fi
+  done
+  if [[ $MODE == install ]]; then flags=""; fi
+  if [[ -n $script ]] && key="$(sh "$script" --authorized-keys $flags)"; then
+    if [[ $MODE == install ]]; then
+      mkdir -p "$BUILD"
+      printf '%s\n' "$key" > "$cache"
+    fi
+  elif [[ -f $cache ]]; then
+    key="$(cat "$cache")"
+  else
+    say WARN "$HOME/.ssh/authorized_keys: no key from 1Password yet (needs op and a sign-in)" >&2
+  fi
+  render_lines "# $NOTE" \
+    "# 1Password SSH Key \"${OP_AUTHORIZED_KEY_ITEM:-Personal}\"; this machine's own keys go below."
+  if [[ -n $key ]]; then printf '%s\n' "$key"; fi
+}
+block "$HOME/.ssh/authorized_keys" top hash render_authorized_keys
 
 # ------------------------------------------------------- language tooling ---
 link lang/clang/.clang-format "$HOME/.clang-format"

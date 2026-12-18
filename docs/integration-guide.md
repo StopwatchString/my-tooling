@@ -103,7 +103,7 @@ the host) overrides a lower one.
 | `tmux/tmux.conf` | `~/.tmux.conf` | each `source-file`d in order; later wins |
 | `ssh/config` | `~/.ssh/config` | each `Include`d, **highest layer first** (ssh keeps the first value) |
 | `ssh/op-agent.sh` | `~/.ssh/op-agent.sh` | **highest layer's file only** (symlink) |
-| `ssh/authorized_keys` | `~/.ssh/authorized_keys` | every layer's lines joined into a block at the top |
+| (1Password, not a file) | `~/.ssh/authorized_keys` | block at the top: public key of the SSH Key item titled `$OP_AUTHORIZED_KEY_ITEM` (default "Personal") in the account op uses (`$OP_ACCOUNT`); sign the machine in to your own account to authorize your key |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
