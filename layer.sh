@@ -223,10 +223,16 @@ base_gterm_load()      { "$DOTFILES/scripts/gnome-terminal-profile.sh" load; }
 
 base_clice_ok()        { "$DOTFILES/scripts/install-clice.sh" --check; }
 base_clice_install()   { "$DOTFILES/scripts/install-clice.sh"; }
+base_jai_ok()          { "$DOTFILES/scripts/install-jai-grammar.sh" --check; }
+base_jai_install()     { "$DOTFILES/scripts/install-jai-grammar.sh"; }
+base_jails_ok()        { "$DOTFILES/scripts/install-jails.sh" --check; }
+base_jails_install()   { "$DOTFILES/scripts/install-jails.sh"; }
 
 step "git submodules"        base_submodules_ok base_submodules_init
 step "fonts + terminal font" base_fonts_ok      base_fonts_install
 step "clice (C/C++ LSP)"     base_clice_ok      base_clice_install
+step "Jai grammar (nvim + Zed)" base_jai_ok     base_jai_install
+step "Jails (Jai LSP)"       base_jails_ok      base_jails_install
 # Homebrew: install what any layer's Brewfile lists and is missing. Never
 # upgrades or removes. Skipped until Homebrew itself is installed.
 BREW=""

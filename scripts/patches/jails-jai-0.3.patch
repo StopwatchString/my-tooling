@@ -1,0 +1,83 @@
+diff --git a/server/program.jai b/server/program.jai
+index 4285001..96fb3ab 100644
+--- a/server/program.jai
++++ b/server/program.jai
+@@ -1051,9 +1051,9 @@ resolve_depth: int;
+ 
+ MAX_TYPE_CHAIN_LENGTH :: 64;
+ 
+-enter_resolve :: () -> bool #expand {
++enter_resolve :: (caller := #scope_caller) -> bool #expand {
+     resolve_depth += 1;
+-    `defer resolve_depth -= 1;
++    defer,scope(caller) resolve_depth -= 1;
+ 
+     if resolve_depth > MAX_RESOLVE_DEPTH {
+         log_error("Type resolution depth limit reached (cyclic declarations?), giving up.");
+diff --git a/modules/jai_parser/parser.jai b/modules/jai_parser/parser.jai
+index 9493615..4486b01 100644
+--- a/modules/jai_parser/parser.jai
++++ b/modules/jai_parser/parser.jai
+@@ -2383,6 +2383,13 @@ parse_directive :: (parser: *Parser) -> *Node {
+         case "poke_name";           return parse_directive_poke_name(parser);
+         case "dynamic_specialize";  return parse_directive_dynamic_specialize(parser);
+         case "caller_code";         return parse_directive_caller_code(parser);
++        case "scope_caller";        return parse_directive_caller_code(parser); // Same shape: a bare compile-time value.
++        case "scope_ident"; { // #scope_ident(x): a Scope value. Resolve it like the identifier it names.
++            maybe_eat_token(parser.lexer, #char "(");
++            node := parse(parser, null);
++            maybe_eat_token(parser.lexer, #char ")");
++            return node;
++        }
+         case "caller_location";     return parse_directive_caller_location(parser);
+         case "file";                return parse_directive_file(parser);
+         case "filepath";            return parse_directive_filepath(parser);
+@@ -2408,6 +2415,19 @@ parse_directive :: (parser: *Parser) -> *Node {
+         case "no_aoc";              if is_token(parser.lexer, #char "{") return parse_block(parser, no_aoc=true);
+     }
+ 
++    // The other #scope_* values (beta 0.3), with or without arguments: skip them whole.
++    if begins_with(directive_token.string_value, "scope_") {
++        if maybe_eat_token(parser.lexer, #char "(") {
++            depth := 1;
++            while depth > 0 && !end(parser.lexer) {
++                token := eat_token(parser.lexer);
++                if token.kind == #char "(" depth += 1;
++                if token.kind == #char ")" depth -= 1;
++            }
++        }
++        return New(Directive_Caller_Code);
++    }
++
+     // @TODO: Unknown directive?
+     eat_token(parser.lexer);
+     log_error("Unknown directive #% (%:%:%)!", directive_token.string_value, directive_token.file, directive_token.l0, directive_token.c0);
+@@ -3339,6 +3359,12 @@ parse_return :: (parser: *Parser, parent_is_code := false) -> *Node {
+     return_token := eat_token(parser.lexer, .KEYWORD_RETURN);
+     _return.backticked = return_token.backticked;
+ 
++    // `return,invoker` (beta 0.3) replaces the backticked return.
++    if maybe_eat_token(parser.lexer, #char ",")
++    && maybe_eat_token(parser.lexer, token => token.string_value == "invoker") {
++        _return.backticked = true;
++    }
++
+     condition: (*Token) -> bool;
+     if parent_is_code {
+         // NOTE: In cases like macro(a, b, #code return null); We want to parse until ')' because the semicolon is not allowed in that return statement. This type of #code is only valid as a last argument in the list so we can safely parse until ')'.
+@@ -3371,6 +3397,15 @@ parse_defer :: (parser: *Parser) -> *Node {
+ 
+     _defer.backticked = defer_token.backticked;
+ 
++    // `defer,scope(x)` (beta 0.3) replaces the backticked defer.
++    if maybe_eat_token(parser.lexer, #char ",")
++    && maybe_eat_token(parser.lexer, token => token.string_value == "scope") {
++        _defer.backticked = true;
++        maybe_eat_token(parser.lexer, #char "(");
++        if !is_token(parser.lexer, #char ")") parse(parser, _defer);
++        maybe_eat_token(parser.lexer, #char ")");
++    }
++
+     if !is_token(parser.lexer, #char ";") {
+         _defer.expression = parse(parser, _defer);
+     }

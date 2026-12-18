@@ -75,6 +75,10 @@ pi/                   pi coding agent config (formerly ~/dev/pi-harness); see
 scripts/              Standalone utilities, not linked
                       (nvidia-nix-link.sh, install-fonts.sh,
                       install-clice.sh (C/C++ LSP; re-run to upgrade),
+                      install-jai-grammar.sh (builds tree-sitter-jai for
+                      nvim and Zed; re-run to upgrade), install-jails.sh
+                      (Jai LSP, built from a pinned commit plus
+                      scripts/patches/),
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
 Brewfile              macOS Homebrew packages; a setup step installs what's
