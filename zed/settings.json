@@ -1,6 +1,75 @@
 // Zed settings, linked by setup.sh from ~/.config/zed/settings.json (the same
 // path on macOS). Settings changed in Zed's UI are saved here.
 {
+  // AI is off (disable_ai). Once switched on, it only uses our own
+  // OpenAI-compatible servers: no Zed-hosted edit predictions, and the agent
+  // defaults to the local model.
+  "cli_default_open_behavior": "new_window",
+  "suggest_extensions": false,
+  "edit_predictions": {
+    "provider": "none"
+  },
+  "disable_ai": true,
+  "agent": {
+    "sandbox_permissions": {
+      "allow_unsandboxed": true
+    },
+    "default_model": {
+      "provider": "local",
+      "model": "unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q8_0"
+    }
+  },
+  "language_models": {
+    "openai_compatible": {
+      // llama-server on this machine (port 8080): Qwen3-Next-80B-A3B-Instruct
+      // Q8_0, run with its full 262K context, text only.
+      "local": {
+        "api_url": "http://localhost:8080/v1",
+        "available_models": [
+          {
+            "name": "unsloth/Qwen3-Next-80B-A3B-Instruct-GGUF:Q8_0",
+            "display_name": "Qwen3-Next 80B (localhost)",
+            "max_tokens": 262144,
+            "capabilities": {
+              "tools": true,
+              "images": false,
+              "parallel_tool_calls": false,
+              "prompt_cache_key": false
+            }
+          }
+        ]
+      },
+      // The LAN home model server (server); model ids as in
+      // pi/extensions/home-models.ts.
+      "home": {
+        "api_url": "https://ai.lab.masonspeck.com/v1",
+        "available_models": [
+          {
+            "name": "mistral5-nano-95b-a7b-mxfp4-1m",
+            "display_name": "Mistral 5 Nano (home)",
+            "max_tokens": 1048576,
+            "capabilities": {
+              "tools": true,
+              "images": true,
+              "parallel_tool_calls": false,
+              "prompt_cache_key": false
+            }
+          },
+          {
+            "name": "swift-qwen4-35b-a3b-nvfp4-1m",
+            "display_name": "Swift Qwen4 (home)",
+            "max_tokens": 1048576,
+            "capabilities": {
+              "tools": true,
+              "images": true,
+              "parallel_tool_calls": false,
+              "prompt_cache_key": false
+            }
+          }
+        ]
+      }
+    }
+  },
   "vim_mode": true,
   "base_keymap": "Zed",
   "ui_font_size": 16,
