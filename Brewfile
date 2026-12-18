@@ -6,6 +6,8 @@ brew "git"
 brew "llama.cpp"
 # Ambitious Vim-fork focused on extensibility and agility
 brew "neovim"
+# AI agent toolkit
+brew "pi-coding-agent"
 # Tools for the WireGuard secure network tunnel
 brew "wireguard-tools"
 # Password manager that keeps all passwords secure behind one password
