@@ -3,7 +3,7 @@
 Shared by every coding agent on this machine. The dotfiles setup copies this
 file (with any downstream layers' agents/AGENTS.md after it) into a managed
 block in `~/.claude/CLAUDE.md` (Claude Code) and `~/.pi/agent/AGENTS.md` (pi).
-Project-level AGENTS.md / CLAUDE.md files take precedence for project specifics.
+Project-level AGENTS.md files take precedence for project specifics.
 
 ## Environment
 
@@ -17,6 +17,8 @@ Project-level AGENTS.md / CLAUDE.md files take precedence for project specifics.
 ## Working style
 
 - Be concise. Show diffs and proposed commit messages.
+- Instructions for agents go in `AGENTS.md` only. Never create a `CLAUDE.md`, not even one that points to `AGENTS.md`.
+  Exceptions: the generated `~/.claude/CLAUDE.md` above, and files that belong to third-party code.
 - Match the surrounding code's style, naming, and comment density.
 - Prefer small, focused changes. Ask before large refactors or anything
   destructive.
