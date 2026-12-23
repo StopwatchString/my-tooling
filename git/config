@@ -1,9 +1,11 @@
 # git config shared across machines. setup.sh generates a file that includes it
 # (then any downstream layers' git/config) and holds the signing key, which comes
 # from 1Password (see layer.sh). A block at the top of ~/.gitconfig includes that
-# file; the host's own lines below the block win. Identity (user.name, user.email)
-# stays there.
+# file; the host's own lines below the block win.
 
+[user]
+	name = Mason Speck
+	email = stopwatchstring@protonmail.com
 [gpg]
 	format = ssh
 [gpg "ssh"]

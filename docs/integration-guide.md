@@ -105,7 +105,7 @@ the host) overrides a lower one.
 | `ssh/config` | `~/.ssh/config` | each `Include`d, **highest layer first** (ssh keeps the first value) |
 | `ssh/op-agent.sh` | `~/.ssh/op-agent.sh` | **highest layer's file only** (symlink) |
 | (1Password, not a file) | `~/.ssh/authorized_keys` | block at the top: public key of the SSH Key item titled `$OP_AUTHORIZED_KEY_ITEM` (default "Personal") in the account op uses (`$OP_ACCOUNT`); sign the machine in to your own account to authorize your key |
-| `git/config` | `~/.gitconfig` | each `include`d in order; later wins. The block also turns on commit/tag signing with the 1Password key above, once it has been fetched; set `commit.gpgsign = false` in your file to opt out |
+| `git/config` | `~/.gitconfig` | each `include`d in order; later wins. The base sets its owner's `user.name` and `user.email`: set your own in your layer. The block also turns on commit/tag signing with the 1Password key above, once it has been fetched; set `commit.gpgsign = false` in your file to opt out |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
