@@ -16,7 +16,13 @@ Host server
   User mspeck
   ForwardAgent yes
 
-# MacBook Pro; no fixed IP, so reach it over mDNS (avahi on Linux).
+# MacBook Pro running NixOS.
+Host macbookpro
+  HostName macbookpro.lab.masonspeck.com
+  User mspeck
+  ForwardAgent yes
+
+# The same MacBook Pro running macOS: reach it over mDNS (avahi on Linux).
 Host macbook
   HostName Masons-MacBook-Pro.local
   User masonspeck
