@@ -154,7 +154,6 @@ block "$HOME/.ssh/authorized_keys" top hash render_authorized_keys
 # off, since git would refuse to commit.
 render_git() {
   local cache="$BUILD/authorized_keys"
-  render_lines "# $NOTE"
   if [[ -s $cache ]]; then
     render_lines '[user]' "	signingkey = \"key::$(head -n 1 "$cache")\"" \
       '[commit]' '	gpgsign = true' '[tag]' '	gpgsign = true'
@@ -162,7 +161,13 @@ render_git() {
   render_lines '[include]'
   render_each '	path = "%s"' git/config
 }
-block "$HOME/.gitconfig" top hash render_git
+generate "$BUILD/gitconfig" render_git
+# Only an include in ~/.gitconfig: with a [user] section in the block, `git config --global
+# user.name` would write into it, and the next run would drop the name.
+render_git_include() {
+  render_lines "# $NOTE" '[include]' "	path = \"$BUILD/gitconfig\""
+}
+block "$HOME/.gitconfig" top hash render_git_include
 
 # The 1Password app's "configure git signing" button writes its own signer to
 # ~/.gitconfig, which would win over the block and needs the app's SSH agent.
