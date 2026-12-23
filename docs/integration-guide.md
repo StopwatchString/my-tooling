@@ -249,6 +249,7 @@ Paths named `<path>` are relative to a layer root. `<dest>` is absolute.
 | `block <dest> top\|bottom <style> <render…>` | Keep a block, delimited by marker comments, holding the output of the render command in a host-owned file. `style`: `hash` (`#`), `lua` (`--`) or `html` (`<!-- -->`). Use `top` when later lines override earlier ones, and `bottom` when the first value wins. The file is created if missing. A non-empty file is backed up before the block is first added. |
 | `generate <dest> <render…>` | Write the output of the render command, under a `# dotfiles: generated…` header, as the whole file. For formats without includes or "later wins" ordering. Needs `#` comments. Host overrides go in the host layer. |
 | `json <path> <dest> [jq filter]` | Merge `<path>` from every layer over the live JSON file (see Merged JSON above). A `null` value deletes the key. The filter runs on the result. Needs `jq`. |
+| `need <command> <why>` | A command the layers depend on but setup doesn't install: reports `MISSING` with an install hint (and exits 1 at the end) when it isn't on `PATH`. |
 | `step <name> <check fn> <apply fn>` | Non-file setup: `apply` runs only if `check` fails (the check's output is hidden). `-s` shows `ok`/`todo`. Uninstall doesn't undo steps. |
 | `shadow_check <dir>` | `WARN` for files under `<dir>` that exist in two layers. |
 

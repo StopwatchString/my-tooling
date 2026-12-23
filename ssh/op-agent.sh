@@ -38,6 +38,11 @@ done
 # (saying <why>) if allowed and there's no live session.
 op_ready() {
   command -v op >/dev/null 2>&1 || return 1
+  # Before any sign-in: without jq the password would be asked for nothing.
+  command -v jq >/dev/null 2>&1 || {
+    echo "op-agent.sh: jq is not installed; can't load SSH keys from 1Password" >&2
+    return 1
+  }
   OP_BIOMETRIC_UNLOCK_ENABLED=false
   export OP_BIOMETRIC_UNLOCK_ENABLED
   session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"

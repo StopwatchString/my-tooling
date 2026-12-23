@@ -3,7 +3,7 @@
 # A layer is a directory laid out like this repo; every part is optional. The
 # stack is [this repo] [each --layer DIR, in order] [host layer], lowest
 # precedence first. Each layer's layer.sh declares targets (link, link_each,
-# block, generate, json, step); a target combines its path from EVERY layer,
+# block, generate, json, need, step); a target combines its path from EVERY layer,
 # so a layer only adds files and never needs to know what the others contain.
 # Targets run as they are declared. See docs/integration-guide.md.
 #
@@ -618,6 +618,24 @@ save_json_state() {
   state="$(json_state "$1")"
   mkdir -p "$(dirname "$state")"
   cp "$TMPD/merged.json" "$state"
+}
+
+# need <command> <why>
+# A command the layers depend on but setup does not install. Missing is a
+# problem (reported, exit 1 at the end); the other targets still run.
+need() {
+  local cmd="$1" why="$2" hint
+  claim "need: $cmd" need || return 0
+  [[ $MODE != uninstall ]] || return 0
+  if command -v "$cmd" >/dev/null 2>&1; then
+    [[ $MODE != status ]] || say ok "$cmd command"
+    return 0
+  fi
+  if is_macos; then hint="brew install $cmd"
+  elif [[ -e /etc/NIXOS ]]; then hint="add it to environment.systemPackages"
+  else hint="install it with the system package manager"
+  fi
+  problem MISSING "$cmd command, needed for $why ($hint)"
 }
 
 # step <name> <check function> <apply function>

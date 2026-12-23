@@ -17,6 +17,10 @@ fi
 PI_DIR="${PI_CODING_AGENT_DIR:-$HOME/.pi/agent}"
 NOTE="Managed by $DOTFILES/setup.sh from the layers; edit those, not this block."
 
+# ------------------------------------------------------------ requirements ---
+# First, so a missing one is reported before whatever breaks without it.
+need jq "loading SSH keys from 1Password and merging JSON settings"
+
 # ---------------------------------------------------------------- shells ---
 # The host's ~/.bashrc, ~/.zshrc and ~/.zshenv keep a managed block at the
 # top that sources a generated loader; the host's own lines below it win.

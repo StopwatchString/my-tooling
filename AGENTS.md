@@ -107,6 +107,8 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
     profile, missing Homebrew packages on macOS). The apply only runs when
     the check fails. Scripts that back a step take a `--check`/`check` mode
     that changes nothing and exits 0 when already done.
+  - `need <command> <why>`: a command setup relies on but doesn't install
+    (`jq`); missing is reported as a problem with an install hint.
   - `shadow_check <dir>`: warn when two layers have the same file (nvim/lua).
   - Renderers for block/generate: `render_concat`, `render_each`,
     `render_lines`, plus `render_shell`/`render_nvim`/... in `layer.sh`.
