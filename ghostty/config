@@ -9,3 +9,8 @@ theme = iTerm2 Solarized Dark
 # no-cursor keeps the block cursor instead of the shell-integration bar
 cursor-style = block
 shell-integration-features = no-cursor,sudo,ssh-env,ssh-terminfo
+
+# Splits with the macOS keys on Linux too (super = Command). KDE's own Meta+D,
+# "Peek at Desktop", has to be moved first or Ghostty never sees the key.
+keybind = super+d=new_split:right
+keybind = super+shift+d=new_split:down

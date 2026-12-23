@@ -31,7 +31,7 @@ type ServerModel = {
 };
 
 // Used when the server is unreachable at startup, so the provider and its
-// models always exist. Keep in step with server:~/server/modules/services/ai/models.nix.
+// models always exist. Keep in step with server:~/dev/nixos-config/hosts/server/modules/services/ai/models.nix.
 const SAMPLING = { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 };
 const FALLBACK: ServerModel[] = [
 	{
