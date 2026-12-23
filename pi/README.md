@@ -16,8 +16,7 @@ Formerly the separate `~/dev/pi-harness` repo, which is retired.
 This repo configures pi; it doesn't install it.
 
 - **NixOS:** the `pi-coding-agent` package, in `environment.systemPackages`
-  (`../nixos/templates/configuration.nix` takes it from unstable; the home
-  server's flake has it in `modules/base.nix`). Update it with the system;
+  (the home server's flake has it in `modules/base.nix`). Update it with the system;
   `pi update` can't. Don't also keep pi's own launcher in `~/.local/bin`: it
   comes first in PATH and hides the Nix one.
 - **macOS:** Homebrew's `pi-coding-agent`, in the `../Brewfile`. Update it

@@ -76,7 +76,6 @@ scripts/              Standalone utilities, not linked
                       (nvidia-nix-link.sh, install-fonts.sh,
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
-nixos/templates/      Reference NixOS configuration.nix, not linked
 Brewfile              macOS Homebrew packages; a setup step installs what's
                       missing (no upgrades, no removals). Refresh with
                       `brew bundle dump --force --file "$DOTFILES/Brewfile"`
@@ -189,7 +188,7 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   a setup step drops that from `~/.gitconfig`. The agent must hold the key:
   after a reboot, run any ssh/git fetch in a terminal before committing.
   `user.name`/`user.email` and `allowed_signers` stay with the host.
-- New machine: install `op` and `jq` (NixOS: `nixos/templates`; macOS:
+- New machine: install `op` and `jq` (NixOS: system config; macOS:
   Brewfile, jq ships with macOS), and pi if wanted (see `pi/README.md`),
   run `./setup.sh`, then any ssh/git command
   asks for the master password (and adds the account the first time).
