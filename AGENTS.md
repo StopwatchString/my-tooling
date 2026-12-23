@@ -188,6 +188,8 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   a setup step drops that from `~/.gitconfig`. The agent must hold the key:
   after a reboot, run any ssh/git fetch in a terminal before committing.
   `user.name`/`user.email` are in `git/config`; `allowed_signers` stays with the host.
+- `git/config` pages diffs through delta (installed by the NixOS config and the
+  Brewfile), falling back to `less` where delta is missing.
 - New machine: install `op` and `jq` (NixOS: system config; macOS:
   Brewfile, jq ships with macOS), and pi if wanted (see `pi/README.md`),
   run `./setup.sh`, then any ssh/git command

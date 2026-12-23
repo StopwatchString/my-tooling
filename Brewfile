@@ -1,5 +1,7 @@
 # Select default apps for documents and URL schemes on macOS
 brew "duti"
+# Syntax-highlighting pager for git, diff, grep, and blame output
+brew "git-delta"
 # Distributed revision control system
 brew "git"
 # LLM inference in C/C++

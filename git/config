@@ -12,3 +12,12 @@
 	# Signs with the key ssh/op-agent.sh loaded into the ssh-agent, not through
 	# the 1Password desktop app (op-ssh-sign).
 	program = ssh-keygen
+[core]
+	# delta where it's installed (NixOS: modules/common/base.nix in nixos-config;
+	# macOS: Brewfile), plain less anywhere it isn't yet.
+	pager = "command -v delta >/dev/null 2>&1 && exec delta || exec less"
+[interactive]
+	# Same for `git add -p`.
+	diffFilter = "command -v delta >/dev/null 2>&1 && exec delta --color-only || exec cat"
+[delta]
+	navigate = true  # n / N jump between files
