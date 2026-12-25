@@ -107,6 +107,7 @@ the host) overrides a lower one.
 | (1Password, not a file) | `~/.ssh/authorized_keys` | block at the top: public key of the SSH Key item titled `$OP_AUTHORIZED_KEY_ITEM` (default "Personal") in the account op uses (`$OP_ACCOUNT`); sign the machine in to your own account to authorize your key |
 | `git/config` | `~/.gitconfig` | each `include`d in order; later wins. The base sets its owner's `user.name` and `user.email`: set your own in your layer. The block also turns on commit/tag signing with the 1Password key above, once it has been fetched; set `commit.gpgsign = false` in your file to opt out |
 | `nvim/` (`init.lua`, `lua/`, `lsp/`, `after/`, ...) | `~/.config/nvim/init.lua` | every layer's dir on the runtimepath, each `init.lua` run in order |
+| `nvim/nvim-pack-lock.json` | `~/.config/nvim/nvim-pack-lock.json` | **highest layer's file only** (symlink); `vim.pack` saves into it |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
 | `zed/settings.json`, `zed/keymap.json` | `~/.config/zed/…` | **highest layer's file only** (symlink); Zed saves into it |
@@ -209,11 +210,13 @@ the host's own `~/.config/nvim/init.lua` lines run after that.
 
 - **Namespace your Lua modules**: `nvim/lua/<yourlayer>/foo.lua`, used as
   `require('<yourlayer>.foo')`. A file with the same path as a lower layer's
-  (e.g. `lua/utils.lua`) *hides* it and breaks that layer's `require`. Setup
+  (base's are in `lua/base/`) *hides* it and breaks that layer's `require`. Setup
   warns `nvim/lua/...: <you> shadows <base>`. Treat that warning as an error.
 - Your `init.lua` runs inside `pcall`. A failure is reported and doesn't stop
   the other layers.
-- Plugins: call `vim.pack.add{...}` in your own `init.lua`.
+- Plugins: call `vim.pack.add{...}` in your own `init.lua`. Neovim keeps one
+  lockfile for all plugins, so also commit your own `nvim/nvim-pack-lock.json`
+  (a copy of base's to start with); otherwise yours get written into base's.
 
 ## Your own targets: `layer.sh`
 

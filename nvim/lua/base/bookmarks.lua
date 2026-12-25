@@ -8,7 +8,7 @@ function M.list()
     local lnum = info[2]
     local file = vim.fn.bufname(info[1])
     if lnum ~= 0 then
-      table.insert(marks, { mark = mark, lnum = lnum, file = file, index = i })
+      table.insert(marks, { mark = mark, lnum = lnum, file = file, index = (i + 1) % 10 })
     end
   end
 
@@ -24,7 +24,6 @@ function M.list()
   end)
 end
 
-function M.setup()
     local set_marks = '!@#$%^&*()'  -- shift+numerbers
     local go_marks  = '1234567890'  -- numbers
 
@@ -51,6 +50,5 @@ function M.setup()
     end
 
     vim.keymap.set('n', '<leader>b', M.list)
-end
 
 return M

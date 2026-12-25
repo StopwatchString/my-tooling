@@ -1,0 +1,58 @@
+-- Plugin revisions are pinned in nvim/nvim-pack-lock.json, which setup.sh links
+-- into ~/.config/nvim. `:lua vim.pack.update()` moves them; commit the result.
+
+-- fff.nvim needs its binary fetched after an install or update. Must be set up
+-- before the first vim.pack call.
+vim.api.nvim_create_autocmd('PackChanged', {
+    group = vim.api.nvim_create_augroup('base.plugins', {}),
+    callback = function(ev)
+        if ev.data.spec.name == 'fff.nvim' and (ev.data.kind == 'install' or ev.data.kind == 'update') then
+            -- On install the plugin isn't on the runtimepath yet
+            if not ev.data.active then
+                vim.cmd.packadd('fff.nvim')
+            end
+            require('fff.download').download_or_build_binary()
+        end
+    end,
+})
+
+-- A failed install (no network) mustn't stop the plugins that are there
+local added, add_err = pcall(vim.pack.add, {
+    'https://github.com/cbochs/portal.nvim',
+    'https://github.com/dmtrKovalenko/fff.nvim',
+    'https://github.com/folke/lazydev.nvim',
+})
+if not added then
+    vim.notify('Plugins: ' .. add_err, vim.log.levels.ERROR)
+end
+
+-- Neovim's API and types for the Lua language server
+local has_lazydev, lazydev = pcall(require, 'lazydev')
+if has_lazydev then
+    lazydev.setup()
+end
+
+vim.keymap.set('n', '<leader>o', '<cmd>Portal jumplist backward<cr>', { desc = 'Portal back' })
+vim.keymap.set('n', '<leader>i', '<cmd>Portal jumplist forward<cr>', { desc = 'Portal forward' })
+
+-- File search
+local has_fff, fff = pcall(require, 'fff')
+if has_fff then
+    -- In case the install hook above failed: fetch the binary if it's missing
+    local download = require('fff.download')
+    if not vim.uv.fs_stat(download.get_binary_path()) then
+        download.ensure_downloaded({}, function(ok, err)
+            if not ok then
+                vim.schedule(function()
+                    vim.notify('fff.nvim binary download failed: ' .. (err or 'unknown error'), vim.log.levels.ERROR)
+                end)
+            end
+        end)
+    end
+
+    local function project_root()
+        return vim.fs.root(0, '.git') or vim.fn.getcwd()
+    end
+    vim.keymap.set('n', '<leader>ff', function() fff.find_files_in_dir('~/dev') end, { desc = 'Files in ~/dev' })
+    vim.keymap.set('n', '<leader>fp', function() fff.find_files_in_dir(project_root()) end, { desc = 'Files in project' })
+end

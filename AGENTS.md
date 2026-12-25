@@ -220,10 +220,13 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 - This repo doesn't install Neovim on Linux; it comes from the system
   (distro package, NixOS config). On macOS it's in the `Brewfile`. The
   config needs 0.12+ (`vim.pack`).
-- `lua/utils.lua` has `is_linux`, `is_macos`, `pick_by_os({ linux=, macos= })`.
-- Modules load through `safety.checked_require`, so one broken module doesn't
-  take down the whole config.
-- `nvim/nvim-pack-lock.json` is gitignored.
+- `init.lua` loads each `lua/base/<module>.lua` in its own `pcall`, so one
+  broken module doesn't take down the whole config. `plugins` stays last: it
+  is the only one that needs the network.
+- `nvim/nvim-pack-lock.json` pins the plugin revisions and is linked into
+  `~/.config/nvim`. After `:lua vim.pack.update()`, commit it. When removing a
+  plugin, also run `:lua vim.pack.del({ '<name>' })` on each machine: `vim.pack`
+  writes any plugin still on disk back into the lockfile.
 
 ## Verifying changes
 

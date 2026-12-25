@@ -1,0 +1,16 @@
+{
+  "plugins": {
+    "fff.nvim": {
+      "rev": "3a8d621eaaa938c72724d9b9c280cf9bbb749c0b",
+      "src": "https://github.com/dmtrKovalenko/fff.nvim"
+    },
+    "lazydev.nvim": {
+      "rev": "0583847fc59842925555f133113fe920dbce07c8",
+      "src": "https://github.com/folke/lazydev.nvim"
+    },
+    "portal.nvim": {
+      "rev": "77d9d53fec945bfa407d5fd7120f1b4f117450ed",
+      "src": "https://github.com/cbochs/portal.nvim"
+    }
+  }
+}

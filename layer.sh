@@ -93,6 +93,8 @@ render_nvim() {
 }
 block "$CONFIG_HOME/nvim/init.lua" top lua render_nvim
 shadow_check nvim/lua
+# Plugin revisions. A link, so vim.pack's updates land in the repo.
+link nvim/nvim-pack-lock.json "$CONFIG_HOME/nvim/nvim-pack-lock.json"
 
 # Ghostty and Zed: symlinks to the highest layer's file, so edits on either
 # side are live in the repo. Zed writes through the link when it saves.
