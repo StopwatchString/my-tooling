@@ -1,5 +1,5 @@
 /**
- * Home model server (server, ~/serve/ai on the LAN) as the `home` provider.
+ * Home model server (the AI router on server) as the `home` provider.
  *
  * - Provider `home`: the server's live model list from `/v1/models`, or a
  *   built-in copy of it when the server can't be reached at startup. Today

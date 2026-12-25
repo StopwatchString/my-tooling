@@ -69,12 +69,12 @@ servers every machine should have here.
 
 | Server | What |
 |---|---|
-| `home-search` | Web search on the home server (server, `~/serve/search`: SearXNG + mcp-searxng) at `https://search.lab.masonspeck.com/mcp`. `searxng_web_search` and `web_url_read` are `direct` tools; the other two are hidden. Bearer key `$HOME_SEARCH_KEY` (`op://homelab/search/MCP_HTTP_AUTH_TOKEN`), needed on server too. Check with `pi mcp list`. |
-| `sourcebot` | Code search on the home server (server, `~/serve/sourcebot`) at `https://code.lab.masonspeck.com/api/mcp`: grep/search over the indexed repos, file reads, symbol navigation, `ask_codebase` (answered by the router's model). Key `$HOME_CODE_KEY` (`op://homelab/sourcebot/pi_api_key`), sent as `Bearer sbk_${HOME_CODE_KEY}` (Sourcebot API keys need the `sbk_` prefix); server registers it (`sourcebot-api-keys.service`). |
+| `home-search` | Web search on the home server (`server`: SearXNG + mcp-searxng) at `https://search.lab.masonspeck.com/mcp`. `searxng_web_search` and `web_url_read` are `direct` tools; the other two are hidden. Bearer key `$HOME_SEARCH_KEY` (`op://homelab/search/MCP_HTTP_AUTH_TOKEN`), needed on server too. Check with `pi mcp list`. |
+| `sourcebot` | Code search on the home server (`server`) at `https://code.lab.masonspeck.com/api/mcp`: grep/search over the indexed repos, file reads, symbol navigation, `ask_codebase` (answered by the router's model). Key `$HOME_CODE_KEY` (`op://homelab/sourcebot/pi_api_key`), sent as `Bearer sbk_${HOME_CODE_KEY}` (Sourcebot API keys need the `sbk_` prefix); server registers it (`sourcebot-api-keys.service`). |
 
 ## Contents
 
-- `extensions/home-models.ts`: the home model server (server, `~/serve/ai`)
+- `extensions/home-models.ts`: the home model server (the AI router on `server`)
   as provider `home`: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, full 1M context,
   vision), `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per GPU,
   always running, 4 requests at once each. Reads the live list
