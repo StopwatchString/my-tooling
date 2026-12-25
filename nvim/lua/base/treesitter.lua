@@ -1,8 +1,21 @@
-vim.filetype.add({ extension = { jai = 'jai' } })
+vim.filetype.add({
+    extension = { jai = 'jai' },
+    pattern = {
+        -- Templates in a Helm chart aren't valid YAML
+        ['.*/templates/.*%.ya?ml'] = function(path)
+            return vim.fs.root(path, 'Chart.yaml') and 'helm' or nil
+        end,
+        ['.*/templates/.*%.tpl'] = function(path)
+            return vim.fs.root(path, 'Chart.yaml') and 'helm' or nil
+        end,
+    },
+})
 
 -- Parsers whose name differs from the filetype
 vim.treesitter.language.register('bash', 'sh')
 vim.treesitter.language.register('json', 'jsonc')
+vim.treesitter.language.register('slang', 'shaderslang')
+vim.treesitter.language.register('tsx', 'typescriptreact')
 
 -- Highlight every filetype that has a parser and queries. Neovim bundles a few
 -- (C, Lua, Markdown, ...); NixOS adds more in nixos-config's

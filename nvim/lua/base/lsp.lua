@@ -2,15 +2,23 @@
 -- program it runs, and skips it where that isn't installed: not every machine
 -- has every toolchain (NixOS: nixos-config's modules/common/languages.nix).
 local servers = {
+    bashls = 'bash-language-server',
     clice = 'clice',
+    glsl_analyzer = 'glsl_analyzer',
     gopls = 'gopls',
+    helm_ls = 'helm_ls',
     jails = 'jails',
     jdtls = 'jdtls',
     lua_ls = 'lua-language-server',
     neocmakelsp = 'neocmakelsp',
     nixd = 'nixd',
     ols = 'ols',
+    ruff = 'ruff',
     rust_analyzer = 'rust-analyzer',
+    slangd = 'slangd',
+    tsc = 'tsc',
+    ty = 'ty',
+    yamlls = 'yaml-language-server',
     zls = 'zls',
 }
 for name, program in pairs(servers) do
