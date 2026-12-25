@@ -3,8 +3,9 @@
  *
  * - Provider `home`: the server's live model list from `/v1/models`, or a
  *   built-in copy of it when the server can't be reached at startup. Today
- *   that is two models: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, the default,
- *   across both cards) and `swift-qwen4-35b-a3b-nvfp4-1m` (faster, a copy per card).
+ *   that is three models: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, the default) and
+ *   `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per card and both loaded, and
+ *   `swift-qwen4-35b-a3b-nvfp4-1m` (faster; loading it evicts one of them).
  * - Event `before_agent_start`: adds a short `home_models` prompt section
  *   saying what the models are for and how many requests run at once.
  *
@@ -36,19 +37,30 @@ const SAMPLING = { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 };
 const FALLBACK: ServerModel[] = [
 	{
 		id: "mistral5-nano-95b-a7b-mxfp4-1m",
-		description: "Mistral 5 Nano Preview 95B-A7B (MoE, 7B active), Mistral's native MXFP4 experts, full 1M context, vision, MTP drafting - llama.cpp, one copy across both GPUs",
-		use: "Everything: chat, coding, agents, long context (up to 1M tokens), images. One request at a time. reasoning_effort low / high (default) / max; other levels are mapped to the nearest.",
+		description: "Mistral 5 Nano Preview 95B-A7B (MoE, 7B active), Mistral's native MXFP4 experts, full 1M context, vision, MTP drafting - Basalt, one card plus RAM",
+		use: "The default. Coding, agents, chat, long context (up to 1M tokens), images. 4 requests at once. reasoning_effort low / high (default) / max; other levels are mapped to the nearest.",
 		max_model_len: 1048576,
-		max_concurrency: 1,
+		max_concurrency: 4,
 		copies: 1,
 		input: ["text", "image"],
 		thinking: "effort",
 		sampling: { temperature: 1.0, top_p: 1.0, min_p: 0.005 },
 	},
 	{
+		id: "muse-glimmer1.5-30b-nvfp4-1m",
+		description: "Muse Glimmer 1.5 30B (dense), Meta's own NVFP4 release, full 1M context, vision, DFlash 2 drafting - Basalt, one card",
+		use: "Second opinion and parallel work beside Mistral: coding, agents, images. 4 requests at once. Very long prompts are slow (1M tokens: ~11 min; Mistral: ~2 min). reasoning_effort low / medium / high / xhigh.",
+		max_model_len: 1048576,
+		max_concurrency: 4,
+		copies: 1,
+		input: ["text", "image"],
+		thinking: "effort",
+		sampling: { temperature: 1.0, top_p: 0.95, top_k: 64 },
+	},
+	{
 		id: "swift-qwen4-35b-a3b-nvfp4-1m",
 		description: "Swift Qwen4-35B-A3B (UkisAI's shorter-thinking fine-tune of Qwen4-35B-A3B, NVFP4 experts) on Basalt - full 1M context, vision, one copy per GPU",
-		use: "Fast and parallel: 2 requests per copy, a copy per GPU. Loading it evicts the Mistral model. Tuned for reasoning_effort xhigh.",
+		use: "Fast and parallel: 2 requests per copy, a copy per GPU. Loading it evicts Mistral or Glimmer, whichever was used least recently. Tuned for reasoning_effort xhigh.",
 		max_model_len: 1048576,
 		max_concurrency: 2,
 		copies: 2,
