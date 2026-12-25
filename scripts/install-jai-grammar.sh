@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Build the current tree-sitter-jai for Neovim and Zed. Zed's published Jai
+# Build tree-sitter-jai for Neovim and Zed. Zed's published Jai
 # extension ships a grammar from 2025, so this swaps the new one into a local
 # copy of it, linked into Zed as a dev extension (which Zed never updates).
 set -euo pipefail
@@ -7,7 +7,10 @@ set -euo pipefail
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 . "$DOTFILES/lib/os.sh"
 
-GRAMMAR_URL=https://github.com/constantitus/tree-sitter-jai
+GRAMMAR_URL=https://github.com/cpoile/tree-sitter-jai
+# nvim/queries/jai are this commit's queries: update them together, and the pin
+# in nixos-config's modules/common/nvim-parsers.nix.
+GRAMMAR_REV=f17ef38ed1397dab8ca77f8c729337e2c4e9fee7
 # https://github.com/seg4lt/zed-jai as published in Zed's extension registry.
 ZED_JAI_VERSION=0.1.3
 ZED_JAI_SHA256=bf84b6adaa8ae748ee9ad490c765d836ab23ce7e988abbfef55def993de12a2a
@@ -29,12 +32,12 @@ usage() {
   cat <<EOF
 Usage: $(basename "$0") [--check] [-h|--help]
 
-Fetch the newest $GRAMMAR_URL and build it:
+Fetch $GRAMMAR_URL at ${GRAMMAR_REV:0:7} and build it:
   Neovim  $PARSER
   Zed     $EXT, linked into Zed's extensions
           (only when Zed has been run; downloads wasi-sdk $WASI_SDK, ~180 MB,
           to $CACHE)
-Re-run to upgrade. setup.sh runs this as one of its steps when either is
+Re-run after changing GRAMMAR_REV. setup.sh runs this as one of its steps when either is
 missing. Needs git, curl, jq and a C compiler.
 
   --check   Change nothing; exit 0 if everything is in place, 1 if not.
@@ -65,9 +68,10 @@ verify() {
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-git clone -q --depth 1 "$GRAMMAR_URL" "$tmp/grammar"
+git clone -q "$GRAMMAR_URL" "$tmp/grammar"
+git -C "$tmp/grammar" checkout -q "$GRAMMAR_REV"
 src="$tmp/grammar/src"
-rev="$(git -C "$tmp/grammar" rev-parse HEAD)"
+rev="$GRAMMAR_REV"
 
 mkdir -p "$(dirname "$PARSER")"
 cc -O2 -fPIC -shared -I "$src" "$src/parser.c" "$src/scanner.c" -o "$tmp/jai.so"
@@ -104,12 +108,18 @@ tar -xzf "$tmp/ext.tar.gz" -C "$tmp/ext"
 sed -e "s|^repository = .*/tree-sitter-jai\"|repository = \"$GRAMMAR_URL\"|" \
     -e "s|^rev = .*|rev = \"$rev\"|" "$tmp/ext/extension.toml" > "$tmp/extension.toml"
 mv "$tmp/extension.toml" "$tmp/ext/extension.toml"
-# Node types newer than the published queries.
-cat >> "$tmp/ext/languages/jai/highlights.scm" <<'EOF'
-
-(tagged_union_kind name: (identifier) @keyword)
-(tagged_union_binding tag: (identifier) @constant)
-",," @operator
+# The published queries are for the old grammar's node types.
+cp "$DOTFILES/nvim/queries/jai/highlights.scm" "$tmp/ext/languages/jai/highlights.scm"
+cat > "$tmp/ext/languages/jai/indents.scm" <<'EOF'
+(_ "{" @start "}" @end) @indent
+(_ "(" @start ")" @end) @indent
+(_ "[" @start "]" @end) @indent
+EOF
+cat > "$tmp/ext/languages/jai/outline.scm" <<'EOF'
+(procedure_declaration name: (identifier) @name) @item
+(struct_declaration name: (identifier) @name) @item
+(enum_declaration name: (identifier) @name) @item
+(const_declaration name: (identifier) @name) @item
 EOF
 
 rm -rf "$EXT"

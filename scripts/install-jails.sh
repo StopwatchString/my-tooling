@@ -1,18 +1,19 @@
 #!/usr/bin/env bash
 # Build Jails, the Jai language server, from source with the local Jai
-# compiler. patches/jails-jai-0.3.patch ports it to beta 0.3 (removed
-# backticked defer) and teaches its parser the new scope syntax. It also makes
-# Jails check the program a saved file belongs to when jails.json names no
-# build_root, and adds "standalone_files": true for folders of separate programs.
+# compiler. This is hgranthorner's fork: it supports beta 0.3 and adds hover,
+# references, rename and more to SogoCZE's original.
+# patches/jails-saved-file.patch makes it check the program a saved file belongs
+# to when jails.json names no build_root, and adds "standalone_files": true for
+# folders of separate programs.
 set -euo pipefail
 
 DOTFILES="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd -P)"
 . "$DOTFILES/lib/os.sh"
 
-URL=https://github.com/SogoCZE/Jails
-# To upgrade, set a newer commit, and refresh or drop the patch.
-REV=42fa76c816ad34c9f24a4bde586d145c992dc860
-PATCH="$DOTFILES/scripts/patches/jails-jai-0.3.patch"
+URL=https://github.com/hgranthorner/Jails
+# To upgrade, review what changed, set a newer commit, and refresh the patch.
+REV=b229960ea158b12db78e96bd92f292f3f53feb7a
+PATCH="$DOTFILES/scripts/patches/jails-saved-file.patch"
 DEST="${XDG_DATA_HOME:-$HOME/.local/share}/jails"
 BIN="$HOME/.local/bin/jails"
 
@@ -33,6 +34,8 @@ EOF
 if is_macos; then exe=jai-macos; else exe=jai-linux; fi
 jai="$(command -v "$exe" || true)"
 if [[ -z $jai && -x $HOME/dev/jai/bin/$exe ]]; then jai="$HOME/dev/jai/bin/$exe"; fi
+# NixOS: a wrapper called jai, with the modules in share/ (nixos-config's modules/x86_64/jai).
+if [[ -z $jai ]]; then jai="$(command -v jai || true)"; fi
 
 stamp="$REV $(cksum < "$PATCH")"
 case "${1:-}" in
@@ -51,17 +54,28 @@ trap 'rm -rf "$tmp"' EXIT
 git clone -q "$URL" "$tmp/src"
 cd "$tmp/src"
 git checkout -q "$REV"
-git submodule update -q --init --recursive
+git submodule update -q --init modules
 patch -s -p1 < "$PATCH"
-if ! "$jai" build.jai - -release > "$tmp/log" 2>&1 || [[ ! -x bin/jails ]]; then
+if ! "$jai" build.jai - -release > "$tmp/log" 2>&1 || [[ ! -x dist/jails ]]; then
   cat "$tmp/log" >&2; exit 1
 fi
 
 # Jails writes its metaprogram/ next to the executable it was started as, so
 # it gets its own directory and a launcher rather than a symlink.
 mkdir -p "$DEST" "$(dirname "$BIN")"
-mv -f bin/jails "$DEST/jails"
-printf '#!/bin/sh\nexec "%s" "$@"\n' "$DEST/jails" > "$BIN"
+mv -f dist/jails "$DEST/jails"
+
+# It wants the compiler's folder, with bin/ and modules/ in it. Where those are
+# apart, make one of links; they follow the installed Jai version.
+root="$(dirname "$(dirname "$jai")")"
+if [[ ! -d $root/modules ]]; then
+  [[ -d $root/share/jai/modules ]] || { echo "no Jai modules found for $jai" >&2; exit 1; }
+  mkdir -p "$DEST/jai/bin"
+  ln -sfn "$root/share/jai/modules" "$DEST/jai/modules"
+  ln -sfn "$jai" "$DEST/jai/bin/$exe"
+  root="$DEST/jai"
+fi
+printf '#!/bin/sh\nexec "%s" -jai_path "%s" "$@"\n' "$DEST/jails" "$root" > "$BIN"
 chmod +x "$BIN"
 echo "$stamp" > "$DEST/version"
 echo "installed jails ${REV:0:7}"

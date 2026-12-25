@@ -78,8 +78,8 @@ scripts/              Standalone utilities, not linked
                       (nvidia-nix-link.sh, install-fonts.sh,
                       install-clice.sh (C/C++ LSP; re-run to upgrade),
                       install-jai-grammar.sh (builds tree-sitter-jai for
-                      nvim and Zed; re-run to upgrade), install-jails.sh
-                      (Jai LSP, built from a pinned commit plus
+                      nvim and Zed from a pinned commit), install-jails.sh
+                      (Jai LSP: hgranthorner's Jails fork, pinned, plus
                       scripts/patches/),
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
@@ -147,8 +147,9 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   still get them from the steps. Zed's Jai extension isn't built on NixOS.
 - The dotfiles themselves stay in this repo on every OS, linked, so edits are
   live without a rebuild. No Home Manager.
-- `nixos-config` pins its own clice and tree-sitter-jai. When the queries in
-  `nvim/queries/jai` change to match a newer grammar, move that pin too.
+- `nixos-config` pins its own clice and tree-sitter-jai. `nvim/queries/jai` are
+  the queries of the pinned tree-sitter-jai commit (cpoile's fork): move them,
+  `GRAMMAR_REV` in `scripts/install-jai-grammar.sh` and that pin together.
 
 ## Shell conventions
 

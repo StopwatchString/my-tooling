@@ -24,7 +24,12 @@ vim.api.nvim_create_autocmd('FileType', {
     group = vim.api.nvim_create_augroup('base.treesitter', {}),
     callback = function(ev)
         local lang = vim.treesitter.language.get_lang(ev.match)
-        if lang and vim.treesitter.language.add(lang) and vim.treesitter.query.get(lang, 'highlights') then
+        if not lang or not vim.treesitter.language.add(lang) then
+            return
+        end
+        -- Fails when the queries are for another version of the parser
+        local ok, query = pcall(vim.treesitter.query.get, lang, 'highlights')
+        if ok and query then
             vim.treesitter.start(ev.buf, lang)
         end
     end,

@@ -1,0 +1,189 @@
+diff --git a/server/diagnostics.jai b/server/diagnostics.jai
+index 579465c..064cbd6 100644
+--- a/server/diagnostics.jai
++++ b/server/diagnostics.jai
+@@ -14,6 +14,12 @@ Diagnostics :: struct {
+ 
+     progress_counter: int;
+     acknowledged_token: string; // Heap. Last window/workDoneProgress/create the client answered.
++
++    // Set without a build_root in jails.json, or with standalone_files: compile
++    // the program the saved file belongs to (see entry_file_for).
++    check_saved_file: bool;
++    standalone_files: bool;
++    entry_file: string; // Protected by lock.
+ }
+ 
+ // Called on the main thread when the client answers one of our requests.
+@@ -115,10 +121,18 @@ stop_diagnostics_thread :: () {
+     signal(*diagnostics.wake);
+ }
+ 
+-run_diagnostics :: () {
+-    if server.build_root.count == 0 return;
++// Without a saved_file (files changed on disk, config reloaded), check the last program again.
++run_diagnostics :: (saved_file := "") {
++    entry_file: string;
++    if diagnostics.check_saved_file {
++        if saved_file.count > 0 entry_file = entry_file_for(saved_file);
++        else                    entry_file = copy_string(diagnostics.entry_file,, temp);
++    }
++    if server.build_root.count == 0 && entry_file.count == 0 return;
+ 
+     lock(*diagnostics.lock);
++    free(diagnostics.entry_file);
++    diagnostics.entry_file = copy_string(entry_file);
+     diagnostics.pending = true;
+     unlock(*diagnostics.lock);
+ 
+@@ -127,6 +141,45 @@ run_diagnostics :: () {
+ 
+ #scope_file
+ 
++// The absolute path of the file to compile to check `file`: the build.jai or
++// first.jai nearest above it inside the project, else the file itself if it has
++// a main. With standalone_files, else the main file of the top-level folder the
++// file is in. Empty if there is none. Uses temporary storage.
++entry_file_for :: (file: string) -> string {
++    root := trim_right(server.project_root, "/");
++    if !begins_with(file, tprint("%/", root)) return ifx has_main(file) then file else "";
++
++    directory := trim_right(path_strip_filename(file), "/");
++    while directory.count >= root.count {
++        for string.["build.jai", "first.jai"] {
++            path := tprint("%/%", directory, it);
++            if file_exists(path) return path;
++        }
++        if directory.count == root.count break;
++        directory = trim_right(path_strip_filename(directory), "/");
++    }
++
++    if has_main(file) return file;
++    if !diagnostics.standalone_files return "";
++
++    relative := slice(file, root.count + 1, file.count - root.count - 1);
++    slash := find_index_from_left(relative, #char "/");
++    if slash < 0 return "";
++
++    folder := tprint("%/%", root, slice(relative, 0, slash));
++    entry := find_entry_file(folder);
++    if entry.count == 0 return "";
++    return ifx begins_with(entry, "/") then entry else tprint("%/%", folder, entry);
++}
++
++has_main :: (file: string) -> bool {
++    content, ok := read_entire_file(file, log_errors=false);
++    if !ok return false;
++    defer free(content);
++
++    return contains(content, "main ::") || contains(content, "main::");
++}
++
+ diagnostics_thread_proc :: (thread: *Thread) -> s64 {
+     while true {
+         wait_for(*diagnostics.wake);
+@@ -135,12 +188,13 @@ diagnostics_thread_proc :: (thread: *Thread) -> s64 {
+         pending := diagnostics.pending;
+         quit    := diagnostics.quit;
+         diagnostics.pending = false;
++        entry_file := copy_string(diagnostics.entry_file,, temp);
+         unlock(*diagnostics.lock);
+ 
+         if quit break;
+         if !pending continue;
+ 
+-        run_diagnostics_now();
++        run_diagnostics_now(entry_file);
+ 
+         reset_temporary_storage();
+     }
+@@ -168,7 +222,7 @@ resolve_jai_executable :: () -> string, bool {
+     return "", false;
+ }
+ 
+-run_diagnostics_now :: () {
++run_diagnostics_now :: (entry_file: string) {
+     // Snapshot the config: the main thread may reload it while the compiler runs.
+     Config :: struct {
+         build_root: string;
+@@ -193,8 +247,15 @@ run_diagnostics_now :: () {
+         config.jai_exe_found = found;
+     }
+ 
+-    if config.build_root.count == 0 return;
+-    build_root_absolute := join(config.project_root, config.build_root, separator="/");
++    build_root_absolute: string;
++    working_directory := config.project_root;
++    if entry_file.count > 0 {
++        build_root_absolute = copy_string(entry_file);
++        working_directory = trim_right(path_strip_filename(entry_file), "/");
++    } else {
++        if config.build_root.count == 0 return;
++        build_root_absolute = join(config.project_root, config.build_root, separator="/");
++    }
+     defer free(build_root_absolute);
+ 
+     log("Running diagnostics %", build_root_absolute);
+@@ -230,10 +291,10 @@ run_diagnostics_now :: () {
+ 
+     array_add(*command, "---", "import_dir", server.diagnostics_metaprogram_path);
+ 
+-    progress_token := begin_progress("Jails", tprint("Checking %", config.build_root));
++    progress_token := begin_progress("Jails", tprint("Checking %", ifx entry_file.count > 0 then entry_file else config.build_root));
+     defer end_progress(progress_token);
+ 
+-    result, output, error, timeout_reached := run_command(..command, working_directory=config.project_root, capture_and_return_output=true, timeout_ms=DIAGNOSTICS_TIMEOUT_MS);
++    result, output, error, timeout_reached := run_command(..command, working_directory=working_directory, capture_and_return_output=true, timeout_ms=DIAGNOSTICS_TIMEOUT_MS);
+     defer { free(output); free(error); } // Heap strings from run_command; this runs on every save.
+     if timeout_reached {
+         log_error("Diagnostics: the compiler did not finish within % ms, skipping diagnostics for this run.", DIAGNOSTICS_TIMEOUT_MS);
+diff --git a/server/main.jai b/server/main.jai
+index c585c13..1c01f81 100644
+--- a/server/main.jai
++++ b/server/main.jai
+@@ -240,6 +240,7 @@ Config_File :: struct {
+     auto_insert_parentheses := true;
+     use_symbols_from_local_modules := true;
+     inlay_hints_parameter_names := false;
++    standalone_files: bool; // The project is a collection of separate programs (see entry_file_for).
+ }
+ 
+ load_config_file :: () {
+@@ -265,6 +266,7 @@ load_config_file :: () {
+ 
+     server.roots = config.roots;
+     server.build_root = config.build_root;
++    diagnostics.standalone_files = config.standalone_files;
+     server.intermediate_path = config.intermediate_path;
+     server.user_options.auto_insert_parentheses = config.auto_insert_parentheses;
+     server.user_options.use_symbols_from_local_modules = config.use_symbols_from_local_modules;
+@@ -288,13 +290,15 @@ load_project :: () {
+         server.intermediate_path = "";
+         server.user_options = .{};
+ 
++        diagnostics.standalone_files = false;
+         load_config_file();
++        diagnostics.check_saved_file = diagnostics.standalone_files || server.build_root.count == 0;
+ 
+         entry := "";
+         if server.build_root.count == 0 || server.roots.count == 0 entry = find_entry_file(server.project_root);
+ 
+         // Projects with a build program are compiled through it (`jai build.jai`).
+-        if server.build_root.count == 0 {
++        if server.build_root.count == 0 && !diagnostics.standalone_files {
+             server.build_root = find_build_file(server.project_root);
+             if server.build_root.count == 0 server.build_root = entry;
+         }
+@@ -627,10 +631,10 @@ dispatch_request :: (request: LSP_Request_Message, raw_request: string) {
+                 return;
+             }
+ 
+-            run_diagnostics();
+-
+             file_path := normalize_path(body.params.textDocument.uri,, temp);
+ 
++            run_diagnostics(file_path);
++
+             parse_file(file_path, true);
+             analyze_files();
+ 
