@@ -227,6 +227,15 @@ base_clice_ok()        { "$DOTFILES/scripts/install-clice.sh" --check; }
 base_clice_install()   { "$DOTFILES/scripts/install-clice.sh"; }
 base_jai_ok()          { "$DOTFILES/scripts/install-jai-grammar.sh" --check; }
 base_jai_install()     { "$DOTFILES/scripts/install-jai-grammar.sh"; }
+base_vscode_ext()      {
+  local l files
+  files=()
+  for l in "${LAYERS[@]}"; do
+    if [[ -f $l/vscode/extensions.txt ]]; then files+=("$l/vscode/extensions.txt"); fi
+  done
+  "$DOTFILES/scripts/install-vscode-extensions.sh" "$@" "${files[@]}"
+}
+base_vscode_ext_ok()   { base_vscode_ext --check; }
 base_jails_ok()        { "$DOTFILES/scripts/install-jails.sh" --check; }
 base_jails_install()   { "$DOTFILES/scripts/install-jails.sh"; }
 
@@ -236,9 +245,10 @@ step "git submodules"        base_submodules_ok base_submodules_init
 if ! is_nixos; then
   step "fonts + terminal font" base_fonts_ok    base_fonts_install
   step "clice (C/C++ LSP)"     base_clice_ok    base_clice_install
-  step "Jai grammar (nvim + Zed)" base_jai_ok   base_jai_install
 fi
+step "Jai grammar (nvim + Zed)" base_jai_ok     base_jai_install
 step "Jails (Jai LSP)"       base_jails_ok      base_jails_install
+step "VS Code extensions"    base_vscode_ext_ok base_vscode_ext
 # Homebrew: install what any layer's Brewfile lists and is missing. Never
 # upgrades or removes. Skipped until Homebrew itself is installed.
 BREW=""

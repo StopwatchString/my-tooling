@@ -1,0 +1,21 @@
+# VS Code extensions, one ID per line, installed by
+# scripts/install-vscode-extensions.sh. Settings for them are in settings.json.
+clice-io.clice
+astral-sh.ty
+charliermarsh.ruff
+danielgavin.ols
+Decodetalkers.neocmakelsp-vscode
+golang.go
+helm-ls.helm-ls
+jnoortheen.nix-ide
+mads-hartmann.bash-ide-vscode
+nolanderc.glsl-analyzer
+redhat.java
+redhat.vscode-yaml
+rust-lang.rust-analyzer
+shader-slang.slang-language-extension
+sumneko.lua
+tamasfe.even-better-toml
+ziglang.vscode-zig
+# Runs Jails for Jai
+zsol.vscode-glspc

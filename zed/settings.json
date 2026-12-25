@@ -70,18 +70,57 @@
       }
     }
   },
-  // clice replaces clangd. It reads compile_commands.json from the project
-  // root; scripts/install-clice.sh (NixOS: the system config) puts the server
-  // on PATH.
+  // The same language servers as Neovim (nvim/lua/base/lsp.lua), from PATH;
+  // the extensions bring the tree-sitter grammars. clice replaces clangd and
+  // reads compile_commands.json from the project root.
   // The Jai extension is a local build (scripts/install-jai-grammar.sh), so it
-  // isn't listed here; its server, jails, comes from PATH.
+  // isn't listed here.
   "auto_install_extensions": {
-    "clice": true
+    "clice": true,
+    "dockerfile": true,
+    "glsl": true,
+    "helm": true,
+    "hlsl": true,
+    "html": true,
+    "java": true,
+    "lua": true,
+    "neocmake": true,
+    "nix": true,
+    "odin": true,
+    "slang": true,
+    "sql": true,
+    "toml": true,
+    "tsgo": true,
+    "zig": true
+  },
+  "file_types": {
+    "C++": ["cu", "cuh"], // CUDA
+    "Helm": ["**/templates/**/*.tpl", "**/templates/**/*.yaml", "**/templates/**/*.yml"]
   },
   "languages": {
     "C": { "language_servers": ["clice", "!clangd", "..."] },
     "C++": { "language_servers": ["clice", "!clangd", "..."] },
-    "Jai": { "language_servers": ["jails", "..."] }
+    "HLSL": { "language_servers": ["slangd", "..."] },
+    "Jai": { "language_servers": ["jails", "..."] },
+    "JavaScript": { "language_servers": ["typescript-ls"] },
+    "Nix": { "language_servers": ["nixd"] },
+    "Python": { "language_servers": ["ty", "ruff"] },
+    "Shell Script": { "tab_size": 2 },
+    "TSX": { "language_servers": ["typescript-ls"] },
+    "TypeScript": { "language_servers": ["typescript-ls"] }
+  },
+  "lsp": {
+    // TypeScript 7's own server
+    "typescript-ls": { "binary": { "path": "tsc", "arguments": ["--lsp", "--stdio"] } },
+    "yaml-language-server": {
+      "settings": {
+        "yaml": {
+          "schemas": {
+            "kubernetes": ["**/k8s/**/*.y*ml", "**/kubernetes/**/*.y*ml", "**/manifests/**/*.y*ml", "*.k8s.y*ml"]
+          }
+        }
+      }
+    }
   },
   "vim_mode": true,
   "base_keymap": "Zed",

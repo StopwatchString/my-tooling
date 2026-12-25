@@ -52,6 +52,37 @@
     "chat.agent.enabled": false,
     "workbench.secondarySideBar.defaultVisibility": "hidden", // Helps hide copilot
 
+    // The same language servers as Neovim (nvim/lua/base/lsp.lua), from PATH, in
+    // place of the ones the extensions bundle or download. The extensions are
+    // listed in extensions.txt. Java, YAML and Bash have no such setting: they
+    // use the server inside the extension.
+    "clice.executable": "clice",
+    "glsl-analyzer.path": "glsl_analyzer",
+    "go.toolsManagement.checkForUpdates": "off",
+    "Lua.misc.executablePath": "lua-language-server",
+    "neocmakelsp.localtarget": true, // use neocmakelsp.path instead of downloading one
+    "nix.enableLanguageServer": true,
+    "nix.serverPath": "nixd",
+    "ols.server.path": "ols",
+    "ols.updates.checkOnStartup": false,
+    "ruff.path": ["ruff"],
+    "rust-analyzer.server.path": "rust-analyzer",
+    "slang.slangdLocation": "slangd",
+    "ty.path": ["ty"],
+    "zig.path": "zig",
+    "zig.zls.enabled": "on",
+    "zig.zls.path": "zls",
+    // Jai: Jails has no extension for Linux, so a generic client runs it
+    "glspc.server.command": "jails",
+    "glspc.server.languageId": ["jai"],
+    "redhat.telemetry.enabled": false,
+    "yaml.schemas": {
+        "kubernetes": ["**/k8s/**/*.y*ml", "**/kubernetes/**/*.y*ml", "**/manifests/**/*.y*ml", "*.k8s.y*ml"]
+    },
+    "[shellscript]": {
+        "editor.tabSize": 2
+    },
+
     // Line Endings (LF)
     "files.eol": "\n"
 }

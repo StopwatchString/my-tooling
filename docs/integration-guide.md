@@ -110,6 +110,7 @@ the host) overrides a lower one.
 | `nvim/nvim-pack-lock.json` | `~/.config/nvim/nvim-pack-lock.json` | **highest layer's file only** (symlink); `vim.pack` saves into it |
 | `ghostty/config` | `~/.config/ghostty/config` | **highest layer's file only** (symlink) |
 | `vscode/settings.json`, `vscode/keybindings.json` | VS Code `User/…` | **highest layer's file only** (symlink); VS Code saves into it |
+| `vscode/extensions.txt` | VS Code extensions | a step installs what any layer lists and is missing; it never removes |
 | `zed/settings.json`, `zed/keymap.json` | `~/.config/zed/…` | **highest layer's file only** (symlink); Zed saves into it |
 | `lang/clang/.clang-format` | `~/.clang-format` | **highest layer's file only** (symlink) |
 | `lang/clangd/config.yaml` | clangd user config | one YAML document per layer, applied in order |

@@ -49,7 +49,9 @@ zed/                  settings.json, keymap.json -> ~/.config/zed/ (both
                       `zed` function in shell/os/macos.sh launches Zed
                       with LOCAL_API_KEY / HOME_API_KEY (1Password)
 vscode/               settings.json, keybindings.json -> VS Code's User dir
-                      (VS Code's own saves land in the repo)
+                      (VS Code's own saves land in the repo);
+                      extensions.txt, installed by a setup step; jai/, a small
+                      extension with Jai's highlighting
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
 ssh/op-agent.sh       -> ~/.ssh/op-agent.sh; loads SSH keys from 1Password
                       (op CLI) into the agent on ~/.ssh/agent.sock
@@ -81,6 +83,7 @@ scripts/              Standalone utilities, not linked
                       nvim and Zed from a pinned commit), install-jails.sh
                       (Jai LSP: hgranthorner's Jails fork, pinned, plus
                       scripts/patches/),
+                      install-vscode-extensions.sh,
                       gnome-terminal-profile.sh load|export, cheatsheet.sh
                       a.k.a. the `cheat` alias)
 Brewfile              macOS Homebrew packages; a setup step installs what's
@@ -142,9 +145,13 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 ## NixOS
 
 - On NixOS (`is_nixos`), the system configuration in the `nixos-config` repo
-  installs software and `setup.sh` leaves out the fonts, clice and Jai grammar
-  steps: downloaded binaries mostly don't run there. macOS and other Linuxes
-  still get them from the steps. Zed's Jai extension isn't built on NixOS.
+  installs software and `setup.sh` leaves out the fonts and clice steps:
+  downloaded binaries mostly don't run there. macOS and other Linuxes still
+  get them from the steps. The Jai grammar comes from there too; its step only
+  puts Zed's extension together.
+- Neovim, Zed and VS Code are meant to run the same language servers, from
+  PATH: a change in `nvim/lsp/` or `nvim/lua/base/lsp.lua` usually needs one in
+  `zed/settings.json` and `vscode/settings.json` + `extensions.txt`.
 - The dotfiles themselves stay in this repo on every OS, linked, so edits are
   live without a rebuild. No Home Manager.
 - `nixos-config` pins its own clice and tree-sitter-jai. `nvim/queries/jai` are

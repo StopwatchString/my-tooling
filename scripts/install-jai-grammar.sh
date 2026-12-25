@@ -21,6 +21,9 @@ DATA="${XDG_DATA_HOME:-$HOME/.local/share}"
 CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/wasi-sdk-$WASI_SDK"
 PARSER="$DATA/nvim/site/parser/jai.so"
 EXT="$DATA/zed-jai"
+# NixOS builds both itself (nixos-config: common/nvim-parsers.nix); only the Zed
+# extension around the grammar is left to put together.
+NIX_WASM=/run/current-system/sw/share/tree-sitter-jai/jai.wasm
 if is_macos; then
   ZED_DATA="$HOME/Library/Application Support/Zed"
 else
@@ -35,23 +38,31 @@ Usage: $(basename "$0") [--check] [-h|--help]
 Fetch $GRAMMAR_URL at ${GRAMMAR_REV:0:7} and build it:
   Neovim  $PARSER
   Zed     $EXT, linked into Zed's extensions
-          (only when Zed has been run; downloads wasi-sdk $WASI_SDK, ~180 MB,
-          to $CACHE)
+          (only where Zed is; downloads wasi-sdk $WASI_SDK, ~180 MB, to
+          $CACHE)
+On NixOS the system configuration builds the grammar, and this only sets up
+Zed's extension with it.
 Re-run after changing GRAMMAR_REV. setup.sh runs this as one of its steps when either is
-missing. Needs git, curl, jq and a C compiler.
+missing or old. Needs git, curl, jq and a C compiler.
 
   --check   Change nothing; exit 0 if everything is in place, 1 if not.
 EOF
 }
 
-want_zed() { [[ -d $ZED_DATA ]]; }
+want_zed() {
+  if is_nixos && [[ ! -f $NIX_WASM ]]; then return 1; fi
+  [[ -d $ZED_DATA ]] || has_cmd zeditor
+}
 
 case "${1:-}" in
   "")        ;;
   --check)
     missing=0
-    [[ -f $PARSER ]] || { echo "not installed: Neovim jai parser"; missing=1; }
-    if want_zed && [[ ! -f $ZED_LINK/grammars/jai.wasm || ! -L $ZED_LINK ]]; then
+    if ! is_nixos && [[ ! -f $PARSER || "$(cat "$PARSER.rev" 2>/dev/null)" != "$GRAMMAR_REV" ]]; then
+      echo "not installed: Neovim jai parser ${GRAMMAR_REV:0:7}"; missing=1
+    fi
+    if want_zed && { [[ ! -f $ZED_LINK/grammars/jai.wasm || ! -L $ZED_LINK ]] ||
+      ! grep -q "$GRAMMAR_REV" "$ZED_LINK/extension.toml"; }; then
       echo "not installed: Zed jai extension"; missing=1
     fi
     exit "$missing" ;;
@@ -68,19 +79,22 @@ verify() {
 
 tmp="$(mktemp -d)"
 trap 'rm -rf "$tmp"' EXIT
-git clone -q "$GRAMMAR_URL" "$tmp/grammar"
-git -C "$tmp/grammar" checkout -q "$GRAMMAR_REV"
-src="$tmp/grammar/src"
 rev="$GRAMMAR_REV"
+if ! is_nixos; then
+  git clone -q "$GRAMMAR_URL" "$tmp/grammar"
+  git -C "$tmp/grammar" checkout -q "$GRAMMAR_REV"
+  src="$tmp/grammar/src"
 
-mkdir -p "$(dirname "$PARSER")"
-cc -O2 -fPIC -shared -I "$src" "$src/parser.c" "$src/scanner.c" -o "$tmp/jai.so"
-mv -f "$tmp/jai.so" "$PARSER"
-echo "installed the Neovim jai parser (${rev:0:7})"
+  mkdir -p "$(dirname "$PARSER")"
+  cc -O2 -fPIC -shared -I "$src" "$src/parser.c" "$src/scanner.c" -o "$tmp/jai.so"
+  mv -f "$tmp/jai.so" "$PARSER"
+  echo "$rev" > "$PARSER.rev"
+  echo "installed the Neovim jai parser (${rev:0:7})"
+fi
 
 want_zed || exit 0
 
-if [[ ! -x $CACHE/bin/clang ]]; then
+if ! is_nixos && [[ ! -x $CACHE/bin/clang ]]; then
   arch="$(uname -m)"
   if [[ $arch == aarch64 ]]; then arch=arm64; fi
   if is_macos; then os=macos; else os=linux; fi
@@ -102,9 +116,13 @@ curl -fsSL "https://api.zed.dev/extensions/jai/$ZED_JAI_VERSION/download" -o "$t
 verify "$tmp/ext.tar.gz" "$ZED_JAI_SHA256"
 mkdir "$tmp/ext"
 tar -xzf "$tmp/ext.tar.gz" -C "$tmp/ext"
-"$CACHE/bin/clang" -fPIC -shared -Os -Wl,--export=tree_sitter_jai \
-  -Wl,--max-memory=4294967296 -o "$tmp/ext/grammars/jai.wasm" \
-  -I "$src" "$src/parser.c" "$src/scanner.c"
+if is_nixos; then
+  ln -sf "$NIX_WASM" "$tmp/ext/grammars/jai.wasm"
+else
+  "$CACHE/bin/clang" -fPIC -shared -Os -Wl,--export=tree_sitter_jai \
+    -Wl,--max-memory=4294967296 -o "$tmp/ext/grammars/jai.wasm" \
+    -I "$src" "$src/parser.c" "$src/scanner.c"
+fi
 sed -e "s|^repository = .*/tree-sitter-jai\"|repository = \"$GRAMMAR_URL\"|" \
     -e "s|^rev = .*|rev = \"$rev\"|" "$tmp/ext/extension.toml" > "$tmp/extension.toml"
 mv "$tmp/extension.toml" "$tmp/ext/extension.toml"
@@ -122,6 +140,7 @@ cat > "$tmp/ext/languages/jai/outline.scm" <<'EOF'
 (const_declaration name: (identifier) @name) @item
 EOF
 
+mkdir -p "$DATA"
 rm -rf "$EXT"
 mv "$tmp/ext" "$EXT"
 mkdir -p "$(dirname "$ZED_LINK")"
