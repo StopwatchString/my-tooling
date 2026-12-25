@@ -3,9 +3,9 @@
  *
  * - Provider `home`: the server's live model list from `/v1/models`, or a
  *   built-in copy of it when the server can't be reached at startup. Today
- *   that is three models: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, the default) and
- *   `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per card and both loaded, and
- *   `swift-qwen4-35b-a3b-nvfp4-1m` (faster; loading it evicts one of them).
+ *   that is two models: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, the default) and
+ *   `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per card and always
+ *   running.
  * - Event `before_agent_start`: adds a short `home_models` prompt section
  *   saying what the models are for and how many requests run at once.
  *
@@ -24,11 +24,9 @@ type ServerModel = {
 	use?: string;
 	max_model_len: number;
 	max_concurrency?: number;
-	copies?: number;
 	input: ("text" | "image")[];
 	thinking: "effort" | "onoff";
 	sampling: Record<string, unknown>;
-	running?: { gpus: number[]; state: string }[];
 };
 
 // Used when the server is unreachable at startup, so the provider and its
@@ -41,7 +39,6 @@ const FALLBACK: ServerModel[] = [
 		use: "The default. Coding, agents, chat, long context (up to 1M tokens), images. 4 requests at once. reasoning_effort low / high (default) / max; other levels are mapped to the nearest.",
 		max_model_len: 1048576,
 		max_concurrency: 4,
-		copies: 1,
 		input: ["text", "image"],
 		thinking: "effort",
 		sampling: { temperature: 1.0, top_p: 1.0, min_p: 0.005 },
@@ -52,21 +49,9 @@ const FALLBACK: ServerModel[] = [
 		use: "Second opinion and parallel work beside Mistral: coding, agents, images. 4 requests at once. Very long prompts are slow (1M tokens: ~11 min; Mistral: ~2 min). reasoning_effort low / medium / high / xhigh.",
 		max_model_len: 1048576,
 		max_concurrency: 4,
-		copies: 1,
 		input: ["text", "image"],
 		thinking: "effort",
 		sampling: { temperature: 1.0, top_p: 0.95, top_k: 64 },
-	},
-	{
-		id: "swift-qwen4-35b-a3b-nvfp4-1m",
-		description: "Swift Qwen4-35B-A3B (UkisAI's shorter-thinking fine-tune of Qwen4-35B-A3B, NVFP4 experts) on Basalt - full 1M context, vision, one copy per GPU",
-		use: "Fast and parallel: 2 requests per copy, a copy per GPU. Loading it evicts Mistral or Glimmer, whichever was used least recently. Tuned for reasoning_effort xhigh.",
-		max_model_len: 1048576,
-		max_concurrency: 2,
-		copies: 2,
-		input: ["text", "image"],
-		thinking: "effort",
-		sampling: SAMPLING,
 	},
 ];
 
@@ -140,7 +125,7 @@ export default async function (pi: ExtensionAPI) {
 	});
 
 	const lines = models.map((m) => {
-		const n = (m.max_concurrency ?? 1) * Math.max(m.copies ?? 1, 1);
+		const n = m.max_concurrency ?? 1;
 		const par = n > 1 ? `; ${n} requests run at once, more wait in a queue (never truncated)` : "";
 		return `- home/${m.id}: ${m.description}${par}.${m.use ? ` ${m.use}` : ""}`;
 	});

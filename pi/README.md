@@ -76,8 +76,8 @@ servers every machine should have here.
 
 - `extensions/home-models.ts`: the home model server (server, `~/serve/ai`)
   as provider `home`: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, full 1M context,
-  vision), `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per GPU with 4 requests at once each, and
-  `swift-qwen4-35b-a3b-nvfp4-1m` (faster; loading it evicts one of them). Reads the live list
+  vision), `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per GPU,
+  always running, 4 requests at once each. Reads the live list
   from `/v1/models`, falling back to a built-in copy if the server is
   unreachable, and adds a `home_models` system-prompt section. The key comes
   from `$HOME_AI_KEY`, which the `pi` shell function
