@@ -18,9 +18,9 @@ vim.api.nvim_create_autocmd('PackChanged', {
 
 -- A failed install (no network) mustn't stop the plugins that are there
 local added, add_err = pcall(vim.pack.add, {
-    'https://github.com/cbochs/portal.nvim',
     'https://github.com/dmtrKovalenko/fff.nvim',
     'https://github.com/folke/lazydev.nvim',
+    'https://github.com/folke/which-key.nvim',
 })
 if not added then
     vim.notify('Plugins: ' .. add_err, vim.log.levels.ERROR)
@@ -32,8 +32,16 @@ if has_lazydev then
     lazydev.setup()
 end
 
-vim.keymap.set('n', '<leader>o', '<cmd>Portal jumplist backward<cr>', { desc = 'Portal back' })
-vim.keymap.set('n', '<leader>i', '<cmd>Portal jumplist forward<cr>', { desc = 'Portal forward' })
+-- Popup of the keys that can follow: pause after Space, g, z, [, ], Ctrl-W, ...
+local has_which_key, which_key = pcall(require, 'which-key')
+if has_which_key then
+    which_key.setup()
+    which_key.add({
+        { '<leader>f', group = 'find / format' },
+        { 'gr', group = 'LSP' },
+    })
+    vim.keymap.set('n', '<leader>?', function() which_key.show() end, { desc = 'All keys' })
+end
 
 -- File search
 local has_fff, fff = pcall(require, 'fff')
@@ -53,6 +61,7 @@ if has_fff then
     local function project_root()
         return vim.fs.root(0, '.git') or vim.fn.getcwd()
     end
-    vim.keymap.set('n', '<leader>ff', function() fff.find_files_in_dir('~/dev') end, { desc = 'Files in ~/dev' })
-    vim.keymap.set('n', '<leader>fp', function() fff.find_files_in_dir(project_root()) end, { desc = 'Files in project' })
+    vim.keymap.set('n', '<leader>ff', function() fff.find_files_in_dir(project_root()) end, { desc = 'Files in project' })
+    vim.keymap.set('n', '<leader>fd', function() fff.find_files_in_dir(vim.fs.normalize('~/dev')) end, { desc = 'Files in ~/dev' })
+    vim.keymap.set('n', '<leader>fg', function() fff.live_grep({ cwd = project_root() }) end, { desc = 'Grep project' })
 end

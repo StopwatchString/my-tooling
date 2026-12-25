@@ -8,9 +8,9 @@
       "rev": "0583847fc59842925555f133113fe920dbce07c8",
       "src": "https://github.com/folke/lazydev.nvim"
     },
-    "portal.nvim": {
-      "rev": "77d9d53fec945bfa407d5fd7120f1b4f117450ed",
-      "src": "https://github.com/cbochs/portal.nvim"
+    "which-key.nvim": {
+      "rev": "3aab2147e74890957785941f0c1ad87d0a44c15a",
+      "src": "https://github.com/folke/which-key.nvim"
     }
   }
 }

@@ -15,7 +15,6 @@ vim.o.colorcolumn = '80,120'
 vim.api.nvim_set_hl(0, 'ColorColumn', { bg = '#1e1e1e' })
 
 -- Editing
-vim.o.timeoutlen = 2000
 vim.o.virtualedit = 'block'  -- Visual-block selections can go past line ends
 vim.opt.completeopt = { 'menuone', 'noselect', 'fuzzy', 'nosort' }
 

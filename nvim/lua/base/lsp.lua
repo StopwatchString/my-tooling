@@ -27,30 +27,17 @@ vim.api.nvim_create_autocmd('LspAttach', {
             vim.lsp.completion.enable(true, client.id, ev.buf, { autotrigger = true })
         end
 
-        local function map(lhs, rhs, desc)
-            vim.keymap.set('n', lhs, rhs, { buffer = ev.buf, desc = desc })
-        end
-        map('gd', vim.lsp.buf.definition, 'Go to definition')
-        map('gD', vim.lsp.buf.declaration, 'Go to declaration')
-        map('gi', vim.lsp.buf.implementation, 'Go to implementation')
-        map('gr', vim.lsp.buf.references, 'References')
-        map('gy', vim.lsp.buf.type_definition, 'Go to type definition')
-        map('<C-k>', vim.lsp.buf.signature_help, 'Signature help')
-        map('<leader>ca', vim.lsp.buf.code_action, 'Code action')
-        map('<leader>rn', vim.lsp.buf.rename, 'Rename')
+        -- Neovim has the rest: grn rename, gra code action, grr references,
+        -- gri implementation, grt type, gO symbols, K hover, insert Ctrl-S signature
+        vim.keymap.set('n', 'gd', vim.lsp.buf.definition, { buffer = ev.buf, desc = 'Go to definition' })
+        vim.keymap.set('n', 'gD', vim.lsp.buf.declaration, { buffer = ev.buf, desc = 'Go to declaration' })
     end,
 })
 
--- Diagnostics popup
-vim.o.updatetime = 0
-vim.api.nvim_create_autocmd('CursorHold', {
-    group = vim.api.nvim_create_augroup('base.diagnostics', {}),
-    callback = function()
-        vim.diagnostic.open_float(nil, { focusable = false })
-    end,
-})
-vim.keymap.set('n', ']d', function() vim.diagnostic.jump({ count = 1, float = true }) end)
-vim.keymap.set('n', '[d', function() vim.diagnostic.jump({ count = -1, float = true }) end)
+vim.keymap.set({ 'n', 'x' }, '<leader>f=', function() vim.lsp.buf.format() end, { desc = 'Format' })
+
+-- Diagnostics: full text under the current line. Built in: ]d [d, Ctrl-W d popup
+vim.diagnostic.config({ virtual_lines = { current_line = true } })
 vim.keymap.set('n', ']e', function()
     vim.diagnostic.jump({ count = 1, severity = vim.diagnostic.severity.ERROR })
 end, { desc = 'Next error' })

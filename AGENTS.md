@@ -218,7 +218,8 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 ## nvim notes
 
 - This repo doesn't install Neovim on Linux; it comes from the system
-  (distro package, NixOS config). On macOS it's in the `Brewfile`. The
+  (distro package; nixos-config pins one version for all NixOS machines, in
+  modules/common/editor.nix). On macOS it's in the `Brewfile`. The
   config needs 0.12+ (`vim.pack`).
 - `init.lua` loads each `lua/base/<module>.lua` in its own `pcall`, so one
   broken module doesn't take down the whole config. `plugins` stays last: it

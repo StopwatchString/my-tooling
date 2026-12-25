@@ -10,7 +10,7 @@ end, { desc = 'Restart Neovim' })
 
 -- Each module loads on its own, so a broken one doesn't take down the rest.
 -- plugins is last: it's the only one that needs the network (first run).
-local modules = { 'options', 'autocmds', 'keymaps', 'bookmarks', 'treesitter', 'lsp', 'plugins' }
+local modules = { 'options', 'autocmds', 'keymaps', 'treesitter', 'lsp', 'plugins' }
 for _, name in ipairs(modules) do
     local ok, err = pcall(require, 'base.' .. name)
     if not ok then
