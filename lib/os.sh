@@ -15,5 +15,6 @@ dotfiles_os() {
 
 is_linux() { [ "$(dotfiles_os)" = linux ]; }
 is_macos() { [ "$(dotfiles_os)" = macos ]; }
+is_nixos() { is_linux && [ -e /etc/NIXOS ]; }
 
 has_cmd() { command -v "$1" >/dev/null 2>&1; }

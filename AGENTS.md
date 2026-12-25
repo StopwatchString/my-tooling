@@ -19,7 +19,8 @@ setup.sh              Entry point (Linux and macOS): sources lib/build.sh
 layer.sh              This repo's targets: what goes where, and the path
                       conventions downstream layers fill in
 lib/build.sh          Layered build engine (targets, status, prune, uninstall)
-lib/os.sh             POSIX OS helpers: dotfiles_os, is_linux, is_macos, has_cmd
+lib/os.sh             POSIX OS helpers: dotfiles_os, is_linux, is_macos,
+                      is_nixos, has_cmd
 lib/nvim-layers.lua   Puts every layer's nvim/ on the runtimepath, runs its init.lua
 docs/integration-guide.md  How to build a downstream layer (written for agents)
 shell/                Stages, sourced per layer by the generated loaders
@@ -40,7 +41,8 @@ gnome-terminal/profile.dconf  GNOME Terminal profile (Solarized Dark, font);
                       loaded by setup.sh via scripts/gnome-terminal-profile.sh
 fonts/                UbuntuMono Nerd Font Mono TTFs, installed by setup.sh via
                       scripts/install-fonts.sh (also sets GNOME Terminal /
-                      Ptyxis to the font; Ghostty sets it in ghostty/config)
+                      Ptyxis to the font; Ghostty sets it in ghostty/config).
+                      Not on NixOS, see "NixOS" below
 zed/                  settings.json, keymap.json -> ~/.config/zed/ (both
                       OSes; Zed's own saves land in the repo). Provider
                       keys never go in the file or the keychain: the
@@ -136,6 +138,17 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 - `setup.sh`, `layer.sh` and `lib/build.sh` must run under **bash 3.2** (macOS
   `/bin/bash`): no associative arrays, no `mapfile`, no `readlink -f`, no
   `${var,,}`. `layer.sh` runs under `set -euo pipefail`.
+
+## NixOS
+
+- On NixOS (`is_nixos`), the system configuration in the `nixos-config` repo
+  installs software and `setup.sh` leaves out the fonts, clice and Jai grammar
+  steps: downloaded binaries mostly don't run there. macOS and other Linuxes
+  still get them from the steps. Zed's Jai extension isn't built on NixOS.
+- The dotfiles themselves stay in this repo on every OS, linked, so edits are
+  live without a rebuild. No Home Manager.
+- `nixos-config` pins its own clice and tree-sitter-jai. When the queries in
+  `nvim/queries/jai` change to match a newer grammar, move that pin too.
 
 ## Shell conventions
 

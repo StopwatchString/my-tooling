@@ -167,7 +167,7 @@ except `DOTFILES_LAYER`:
 - `DOTFILES_LAYERS`: every layer root, `:`-joined, lowest first
 - `DOTFILES_OS`: `linux` or `macos`
 
-It also defines `has_cmd`, `is_linux`, `is_macos` and `dotfiles_os`. Then it
+It also defines `has_cmd`, `is_linux`, `is_macos`, `is_nixos` and `dotfiles_os`. Then it
 runs **each stage for all layers before moving to the next stage**:
 
 ```

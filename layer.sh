@@ -229,9 +229,13 @@ base_jails_ok()        { "$DOTFILES/scripts/install-jails.sh" --check; }
 base_jails_install()   { "$DOTFILES/scripts/install-jails.sh"; }
 
 step "git submodules"        base_submodules_ok base_submodules_init
-step "fonts + terminal font" base_fonts_ok      base_fonts_install
-step "clice (C/C++ LSP)"     base_clice_ok      base_clice_install
-step "Jai grammar (nvim + Zed)" base_jai_ok     base_jai_install
+# On NixOS the system configuration installs these (nixos-config: gui/fonts.nix,
+# common/clice.nix, common/nvim-parsers.nix), and the downloaded binaries wouldn't run.
+if ! is_nixos; then
+  step "fonts + terminal font" base_fonts_ok    base_fonts_install
+  step "clice (C/C++ LSP)"     base_clice_ok    base_clice_install
+  step "Jai grammar (nvim + Zed)" base_jai_ok   base_jai_install
+fi
 step "Jails (Jai LSP)"       base_jails_ok      base_jails_install
 # Homebrew: install what any layer's Brewfile lists and is missing. Never
 # upgrades or removes. Skipped until Homebrew itself is installed.

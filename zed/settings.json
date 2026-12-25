@@ -71,7 +71,8 @@
     }
   },
   // clice replaces clangd. It reads compile_commands.json from the project
-  // root; scripts/install-clice.sh puts the server on PATH.
+  // root; scripts/install-clice.sh (NixOS: the system config) puts the server
+  // on PATH.
   // The Jai extension is a local build (scripts/install-jai-grammar.sh), so it
   // isn't listed here; its server, jails, comes from PATH.
   "auto_install_extensions": {
