@@ -58,6 +58,25 @@ local function configure_nix()
     vim.lsp.enable('nixd')
 end
 
+-- Servers that need nothing beyond their nvim/lsp/<name>.lua, and the program
+-- each one runs. Skipped where that isn't installed: not every machine has
+-- every toolchain (NixOS: nixos-config's modules/common/languages.nix).
+local function configure_toolchains()
+    local servers = {
+        rust_analyzer = 'rust-analyzer',
+        zls = 'zls',
+        ols = 'ols',
+        gopls = 'gopls',
+        jdtls = 'jdtls',
+        neocmakelsp = 'neocmakelsp',
+    }
+    for name, program in pairs(servers) do
+        if vim.fn.executable(program) == 1 then
+            vim.lsp.enable(name)
+        end
+    end
+end
+
 local function configure_universal()
     -- Diagnostics popup
     vim.o.updatetime = 0
@@ -78,7 +97,7 @@ local function configure_universal()
             local enabled_ft = {
                 lua = true, python = true, rust = true, go = true,
                 typescript = true, javascript = true, c = true, cpp = true, jai = true,
-                nix = true,
+                nix = true, zig = true, odin = true, java = true, cmake = true,
             }
             if not enabled_ft[vim.bo[ev.buf].filetype] then return end
 
@@ -120,6 +139,7 @@ function M.setup()
     configure_cpp()
     configure_jai()
     configure_nix()
+    configure_toolchains()
 
     configure_universal()
 end
