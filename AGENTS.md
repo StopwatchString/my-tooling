@@ -183,7 +183,8 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   `POWERLEVEL9K_CONFIG_FILE`); review the diff, it replaces the trimmed file
   with the full generated one.
 - In tmux, `ssh-refresh` runs before every prompt (bash `PROMPT_COMMAND`, zsh
-  `precmd`) so panes use the ssh agent of whichever client attached last.
+  `precmd`) so panes use the ssh agent of whichever client attached last,
+  or `~/.ssh/agent.sock` if that client has none.
 - Exported for use anywhere: `$DOTFILES`, `$DOTFILES_LAYERS`, `$DOTFILES_OS`,
   `$DEV` (`~/dev`).
 
