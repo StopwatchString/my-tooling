@@ -120,6 +120,19 @@ block "$HOME/.ssh/config" bottom hash render_ssh
 # Run by a Match exec in ssh/config before every connection.
 link ssh/op-agent.sh "$HOME/.ssh/op-agent.sh"
 
+# Linux desktops: at login, a terminal window asks for the 1Password master
+# password if the agent has no keys, so agents without a terminal can sign
+# commits from the start. Generated for the absolute path: Exec doesn't
+# expand ~ or $HOME. Headless machines never run autostart entries.
+render_op_login() {
+  render_lines '[Desktop Entry]' 'Type=Application' 'Name=1Password SSH keys' \
+    "Exec=$HOME/.ssh/op-agent-login.sh" 'NoDisplay=true' 'X-KDE-autostart-phase=2'
+}
+if is_linux; then
+  link ssh/op-agent-login.sh "$HOME/.ssh/op-agent-login.sh"
+  generate "$CONFIG_HOME/autostart/op-agent-login.desktop" render_op_login
+fi
+
 # The public key every machine accepts comes from 1Password, never a repo:
 # the SSH Key item titled $OP_AUTHORIZED_KEY_ITEM (default "Personal") in the
 # account op uses ($OP_ACCOUNT, else op's default). A machine signed in to

@@ -55,6 +55,8 @@ vscode/               settings.json, keybindings.json -> VS Code's User dir
 ssh/config            Include'd from a block at the bottom of ~/.ssh/config
 ssh/op-agent.sh       -> ~/.ssh/op-agent.sh; loads SSH keys from 1Password
                       (op CLI) into the agent on ~/.ssh/agent.sock
+ssh/op-agent-login.sh -> ~/.ssh/op-agent-login.sh (Linux); run at desktop
+                      login by a generated ~/.config/autostart entry
 git/config            include'd from a block at the top of ~/.gitconfig
 lang/clang/.clang-format  -> ~/.clang-format (highest layer wins)
 lang/clangd/config.yaml   joined into the clangd user config (path per OS)
@@ -203,6 +205,12 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   a terminal (Claude Code's shell) can use the keys once they're loaded.
   Skipped inside an ssh session whose forwarded agent holds keys, and after
   `op-desktop on` while the app's agent socket exists.
+- On Linux desktops, `ssh/op-agent-login.sh` runs at login (generated
+  `~/.config/autostart/op-agent-login.desktop`). If the agent has no keys, it
+  opens a Ghostty window (else Konsole) that runs `op-agent.sh`, so you type
+  the master password once per boot and agents without a terminal can sign
+  commits from the start. Closing the window skips it. Headless machines
+  never run it.
 - The block at the top of `~/.ssh/authorized_keys` holds the public key of
   the 1Password SSH Key item titled "Personal" (`$OP_AUTHORIZED_KEY_ITEM`) in
   the account op uses on that machine (`$OP_ACCOUNT`), read by
