@@ -129,4 +129,4 @@ Standing permission from the user, limited to changes confined to `pi/`: when
 such a change is complete and verified, commit it — do not ask or wait for
 approval. Show the diff and the commit message in your reply for transparency,
 but commit in the same turn. This does not cover changes elsewhere in the
-dotfiles repo. Never push unless asked.
+dotfiles repo. Pushing is allowed too; then update the other machines (`~/dev/homelab/AGENTS.md`).

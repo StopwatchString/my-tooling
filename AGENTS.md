@@ -97,7 +97,9 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
 
 - Always run `./setup.sh` (both OSes; OS differences are `is_macos`
   conditionals in `layer.sh`). Flags: none = build everything, `-n` dry run,
-  `-s` status, `-u` uninstall, `--layer DIR` (repeatable), `--skip PATTERN`.
+  `-s` status, `-u` uninstall, `--layer DIR` (repeatable), `--skip PATTERN`
+  (this also removes what an earlier run installed for the targets it matches).
+- Pushing is allowed; then update the other machines (`~/dev/homelab/AGENTS.md`).
 - `lib/build.sh` sources each layer's `layer.sh` in stack order. Targets run
   as they're declared and each one gathers its path from **every** layer:
   - `link <path> <dest>`: symlink to the highest layer's file.
