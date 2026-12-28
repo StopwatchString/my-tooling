@@ -5,7 +5,7 @@ Configuration for the [pi coding agent](https://github.com/earendil-works/pi).
 together with the `pi/` directory of any downstream layer (see
 `../docs/integration-guide.md`).
 Only config that applies on every machine lives here. The one shared service
-it knows about is the home model server (`home-models.ts`); secrets and
+it knows about is the home model server (`home-models/`); secrets and
 anything for a single machine stay untracked in `~/.pi/agent/` or
 `~/.config/shell/local.sh`.
 
@@ -51,10 +51,11 @@ the live file has drifted.
 
 | Key | Value | Purpose |
 |---|---|---|
-| `defaultProvider` | `home` | start on the home model server (`home-models.ts`) |
+| `defaultProvider` | `home` | start on the home model server (`home-models/`) |
 | `defaultModel` | `mistral5-nano-95b-a7b-mxfp4-1m` | its model |
 | `quietStartup` | `"header"` | keep the header (`header.ts`, which also lists the context files) but hide pi's startup listings ([Context], [Skills], [Extensions], ...); warnings still show. `pi --verbose` brings the listings back for one run |
-| `compaction.enabled` | `false` | no auto-compaction; run `/compact` by hand when the context fills up |
+| `compaction.enabled` | `true` | summarise old messages by itself when the context fills up, also in the middle of a headless run (`pi -p`), which then carries on |
+| `compaction.modelOverrides` | Mistral: `reserveTokens` 548576 | compact Mistral 5 Nano at 500,000 tokens (its 1,048,576 window minus this; change both together) instead of near 1M: the reports of it looping are from about 300K tokens up |
 | `theme` | `claude-light/claude-dark` | Claude Code's colours (`themes/`), light or dark to match the terminal |
 
 To try a value without committing, edit the live file directly.
@@ -74,7 +75,7 @@ servers every machine should have here.
 
 ## Contents
 
-- `extensions/home-models.ts`: the home model server (the AI router on `server`)
+- `extensions/home-models/`: the home model server (the AI router on `server`)
   as provider `home`: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, full 1M context,
   vision), always running as a copy on each of its two GPUs, 8 requests at once. Reads the live list
   from `/v1/models`, falling back to a built-in copy if the server is
@@ -84,6 +85,11 @@ servers every machine should have here.
   (`op://homelab/ai-router/pi`; one `op inject` per boot, then kept in memory by `shell/common/home-keys.sh`), so machines need only
   the `op` CLI, signed in to an account that can see the `homelab` vault. `HOME_AI_URL` overrides the default
   `https://ai.lab.masonspeck.com` (LAN or WireGuard).
+  `loop-guard.ts` watches the replies, since Mistral can get stuck repeating itself: a thought that
+  repeats is cut off and retried (pi's `retry`, 3 times), and after that, or when two turns in a row
+  have the same reasoning, older reasoning is no longer sent. Eight turns in a row with the same
+  reasoning and tool calls end the run with an error (`pi -p` exits 1; `--mode json` exits 0, with
+  `stopReason: "error"` in the last message).
 - `extensions/header.ts`: replaces the startup header (logo, key hints,
   onboarding text) with the pi logo, version and working directory
   (the model is in the footer), followed in grey by the loaded context files (what pi listed

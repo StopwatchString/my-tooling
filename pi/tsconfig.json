@@ -14,6 +14,7 @@
     "types": ["node"],
     "baseUrl": ".",
     "paths": {
+      "@earendil-works/pi-ai/compat": [".pi-sdk/@earendil-works/pi-ai/dist/compat.d.ts"],
       "@earendil-works/*": [".pi-sdk/@earendil-works/*/dist/index.d.ts"],
       "typebox": [".pi-sdk/typebox/build/index.d.mts"]
     }

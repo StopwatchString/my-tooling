@@ -46,7 +46,7 @@ method name. Run `./dev-setup.sh` if `.pi-sdk` is missing.
 
 - Extensions default-export `function (pi: ExtensionAPI) { ... }` (may be `async`).
 - Start each extension with a short `/** ... */` header that lists what it registers
-  (tools, commands, event hooks). See `extensions/home-models.ts`.
+  (tools, commands, event hooks). See `extensions/exit.ts`.
 - Only import host-provided packages (`@earendil-works/pi-coding-agent`,
   `@earendil-works/pi-ai`, `@earendil-works/pi-agent-core`, `@earendil-works/pi-tui`,
   `typebox`) and Node built-ins (`node:*`). Use `import type` for types only.
@@ -54,14 +54,14 @@ method name. Run `./dev-setup.sh` if `.pi-sdk` is missing.
   web-tree-sitter and its grammars, vendored and pinned (with sha256s) in
   `extensions/code-blocks/vendor/`; never fetch anything at runtime, and
   never send code anywhere.
-- Tabs for indentation, double quotes, semicolons (match `home-models.ts`).
+- Tabs for indentation, double quotes, semicolons (match `home-models/`).
 - When adding or removing a resource, update the list in `README.md`.
 - Secrets never go in this repo. `auth.json`, `models-store.json`, `sessions/`,
   and `trust.json` stay in `~/.pi/agent/` and are not tracked. Read keys at
   runtime from an untracked file.
 - Nothing specific to one machine's hardware or local services. Keep that in
   `~/.pi/agent/` directly. The exception is the home model server, which every
-  machine on the LAN uses: `home-models.ts` holds its address and model list,
+  machine on the LAN uses: `home-models/` holds its address and model list,
   and `mcp.json` its web search (`home-search`) and code search (`sourcebot`) MCP servers.
   Its keys come from 1Password (vault `homelab`) into `$HOME_AI_KEY`, `$HOME_SEARCH_KEY`
   and `$HOME_CODE_KEY` at launch, never from this repo.
@@ -76,7 +76,7 @@ pi -p --no-session "reply: ok"                                      # full setup
 
 After the checks pass, ask the user to `/reload` and try the feature themselves.
 
-The `pi -p` checks sometimes hang past two minutes and then pass in a
+`pi -p` waits for stdin when it isn't a terminal: add `</dev/null` in scripts. The `pi -p` checks sometimes hang past two minutes and then pass in a
 second or two when rerun (seen several times; cause not found, possibly the
 `pi` shell function's 1Password lookup). Rerun with a timeout before
 suspecting the extension, and don't commit until they have passed.

@@ -3,7 +3,12 @@
   "defaultModel": "mistral5-nano-95b-a7b-mxfp4-1m",
   "quietStartup": "header",
   "compaction": {
-    "enabled": false
+    "enabled": true,
+    "modelOverrides": {
+      "home/mistral5-nano-95b-a7b-mxfp4-1m": {
+        "reserveTokens": 548576
+      }
+    }
   },
   "theme": "claude-light/claude-dark"
 }

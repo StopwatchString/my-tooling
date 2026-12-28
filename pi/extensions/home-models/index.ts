@@ -5,6 +5,7 @@
  *   built-in copy of it when the server can't be reached at startup. Today
  *   that is one model, `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano), always
  *   running as a copy on each of the server's two cards.
+ * - Its stream goes through the loop guard (loop-guard.ts).
  * - Event `before_agent_start`: adds a short `home_models` prompt section
  *   saying what the models are for and how many requests run at once.
  *
@@ -13,7 +14,8 @@
  * never stored in a file. $HOME_AI_URL overrides the default
  * https://ai.lab.masonspeck.com (Caddy on OPNsense in front of server:8000).
  */
-import type { ExtensionAPI } from "@earendil-works/pi-coding-agent";
+import type { ExtensionAPI, ProviderConfig } from "@earendil-works/pi-coding-agent";
+import { guard } from "./loop-guard.ts";
 
 const URL_DEFAULT = "https://ai.lab.masonspeck.com";
 
@@ -105,6 +107,7 @@ export default async function (pi: ExtensionAPI) {
 	pi.registerProvider("home", {
 		baseUrl: `${serverUrl()}/v1`,
 		api: "openai-completions",
+		streamSimple: guard() as ProviderConfig["streamSimple"],
 		apiKey: key,
 		models: models.map(toPiModel),
 		async refreshModels(ctx) {

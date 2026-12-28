@@ -284,7 +284,7 @@ Done (branch `dotfiles-overhaul`):
   on purpose: the old router-specific pieces (models.json,
   local-models/model-autostart/second-opinion extensions, the swift-serve
   skill, `ai.sh` shell helpers). The home model server (the AI
-  router on `server`) came back as `pi/extensions/home-models.ts`, since every
+  router on `server`) came back as `pi/extensions/home-models/`, since every
   LAN machine uses it.
   `setup.sh` relinks its old symlinks, backs up the old `extensions/` dir and
   drops its `packages` entry from pi's settings.json.
@@ -321,7 +321,7 @@ Caveats / open items:
   include-based targets are live.
 - Don't put machine-specific config (hardware, local services) in this
   repo; it targets several machines. Exception: the LAN-wide home model
-  server in `pi/extensions/home-models.ts` and its search and code-search MCP servers in
+  server in `pi/extensions/home-models/` and its search and code-search MCP servers in
   `pi/mcp.json` (keys read from 1Password, vault `homelab`, by the `pi` shell function).
 - `agents/AGENTS.md` is a starter. Grow it with real preferences.
 - The macOS path has only been exercised with a stubbed `uname`, never on a
