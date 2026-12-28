@@ -46,14 +46,16 @@ op_ready() {
   OP_BIOMETRIC_UNLOCK_ENABLED=false
   export OP_BIOMETRIC_UNLOCK_ENABLED
   session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"
+  # Not `op whoami`: it still says yes after the session has expired.
+  op vault list </dev/null >/dev/null 2>&1 && return 0
   [ -f "$session_file" ] && . "$session_file"
-  op whoami >/dev/null 2>&1 && return 0
+  op vault list </dev/null >/dev/null 2>&1 && return 0
   [ "$prompt" = 1 ] || return 1
   { true </dev/tty; } 2>/dev/null || return 1
   echo "$1" >/dev/tty
   session="$(op signin </dev/tty 2>/dev/tty)" || return 1
   eval "$session"
-  if ! op whoami >/dev/null 2>/dev/tty; then
+  if ! op vault list </dev/null >/dev/null 2>/dev/tty; then
     echo "1Password sign-in didn't take; try again, or run op signin" >/dev/tty
     return 1
   fi
@@ -98,4 +100,10 @@ op item list --categories "SSH Key" --format json 2>&3 \
     done
     echo "ssh: loaded $n key(s) from 1Password" >&3
   }
+
+# The same sign-in also gets pi's keys for the home server, so that pi works
+# without a session later. No such vault on this machine's account: fine.
+here="$(dirname "$(readlink -f "$0" 2>/dev/null || echo "$0")")"
+"$here/../shell/common/home-keys.sh" --load 2>/dev/null \
+  && echo "pi: got the home server keys from 1Password" >&3
 exit 0

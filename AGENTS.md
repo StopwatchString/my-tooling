@@ -209,7 +209,10 @@ Brewfile              macOS Homebrew packages; a setup step installs what's
   `~/.config/autostart/op-agent-login.desktop`). If the agent has no keys, it
   opens a Ghostty window (else Konsole) that runs `op-agent.sh`, so you type
   the master password once per boot and agents without a terminal can sign
-  commits from the start. Closing the window skips it. Headless machines
+  commits from the start. The same sign-in fetches pi's keys for the home
+  server into memory (`shell/common/home-keys.sh`), so pi, also without a
+  terminal, needs no session later; `home-keys --refresh` after changing one.
+  Closing the window skips it. Headless machines
   never run it.
 - The block at the top of `~/.ssh/authorized_keys` holds the public key of
   the 1Password SSH Key item titled "Personal" (`$OP_AUTHORIZED_KEY_ITEM`) in

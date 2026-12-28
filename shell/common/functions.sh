@@ -42,6 +42,9 @@ prune-binaries() {
 # to add the account), then keeps the token in $XDG_RUNTIME_DIR (this user
 # only, cleared at logout/reboot) so other shells and tmux panes reuse it.
 # Without a terminal it just runs op.
+# Whether a session is live is asked with `op vault list`: `op whoami` only
+# looks at the token and still says yes after it has expired.
+_home_keys="$DOTFILES_LAYER/shell/common/home-keys.sh"
 _op_session_file="${XDG_RUNTIME_DIR:-${TMPDIR:-/tmp}}/op-session.$(id -u)"
 if has_cmd op; then
   op() {
@@ -52,6 +55,7 @@ if has_cmd op; then
         command op "$@"
         local rc=$? v
         rm -f "$_op_session_file"
+        "$_home_keys" --forget
         # Also drop the SSH keys ssh/op-agent.sh loaded from 1Password.
         SSH_AUTH_SOCK="$HOME/.ssh/agent.sock" ssh-add -D >/dev/null 2>&1
         for v in $(env | sed -n 's/^\(OP_SESSION_[A-Za-z0-9_]*\)=.*/\1/p'); do
@@ -60,8 +64,10 @@ if has_cmd op; then
         return $rc ;;
     esac
     [ -n "${OP_DESKTOP:-}" ] && { command op "$@"; return; }
+    if command op vault list </dev/null >/dev/null 2>&1; then command op "$@"; return; fi
+    # Only now: the saved session must not replace a live one of this shell.
     [ -f "$_op_session_file" ] && . "$_op_session_file"
-    if ! command op whoami >/dev/null 2>&1 && { true </dev/tty; } 2>/dev/null; then
+    if ! command op vault list </dev/null >/dev/null 2>&1 && { true </dev/tty; } 2>/dev/null; then
       local session
       if session="$(command op signin </dev/tty 2>/dev/tty)"; then
         (umask 077 && printf '%s\n' "$session" >"$_op_session_file")
@@ -89,19 +95,23 @@ op-desktop() {
   fi
 }
 
-# pi with its home-server keys pulled from 1Password (vault homelab) into the
-# env for that run only: HOME_AI_KEY (model router, pi/extensions/home-models.ts),
-# HOME_SEARCH_KEY and HOME_CODE_KEY (web and code search, pi/mcp.json). One
-# `op inject` reads all three; any already set in the env is kept. Skipped when
-# `op` isn't installed. The op wrapper above asks for the master password if
-# there's no session.
+# pi with its home-server keys in the env for that run only: HOME_AI_KEY (model
+# router, pi/extensions/home-models.ts), HOME_SEARCH_KEY and HOME_CODE_KEY (web
+# and code search, pi/mcp.json). Any already set in the env is kept. They come
+# from home-keys.sh, which has them in memory after the first time (at login,
+# with the SSH keys), so pi needs no 1Password session. If they aren't there,
+# the op wrapper above asks for the master password on the terminal.
+# After changing a key in 1Password: home-keys --refresh.
+home-keys() {
+  "$_home_keys" "$@" && return
+  case "${1:-}" in -*help|-h|--forget) return 1 ;; esac
+  has_cmd op && op vault list </dev/null >/dev/null 2>&1 && "$_home_keys" "$@"
+}
+
 pi() {
   if has_cmd op && { [ -z "${HOME_AI_KEY:-}" ] || [ -z "${HOME_SEARCH_KEY:-}" ] || [ -z "${HOME_CODE_KEY:-}" ]; }; then
     local keys
-    if keys="$(printf '%s\n' \
-      'ai={{ op://homelab/ai-router/pi }}' \
-      'search={{ op://homelab/search/MCP_HTTP_AUTH_TOKEN }}' \
-      'code={{ op://homelab/sourcebot/pi_api_key }}' | op inject 2>/dev/null)"; then
+    if keys="$(home-keys)"; then
       HOME_AI_KEY="${HOME_AI_KEY:-$(printf '%s\n' "$keys" | sed -n 's/^ai=//p')}" \
       HOME_SEARCH_KEY="${HOME_SEARCH_KEY:-$(printf '%s\n' "$keys" | sed -n 's/^search=//p')}" \
       HOME_CODE_KEY="${HOME_CODE_KEY:-$(printf '%s\n' "$keys" | sed -n 's/^code=//p')}" \

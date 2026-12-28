@@ -82,7 +82,7 @@ servers every machine should have here.
   unreachable, and adds a `home_models` system-prompt section. The key comes
   from `$HOME_AI_KEY`, which the `pi` shell function
   (`shell/common/functions.sh`) reads from 1Password with the two search keys
-  (`op://homelab/ai-router/pi`; one `op inject` per run), so machines need only
+  (`op://homelab/ai-router/pi`; one `op inject` per boot, then kept in memory by `shell/common/home-keys.sh`), so machines need only
   the `op` CLI, signed in to an account that can see the `homelab` vault. `HOME_AI_URL` overrides the default
   `https://ai.lab.masonspeck.com` (LAN or WireGuard).
 - `extensions/header.ts`: replaces the startup header (logo, key hints,
