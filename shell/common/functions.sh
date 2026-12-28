@@ -126,11 +126,13 @@ pi() {
 # Inside tmux, take SSH_AUTH_SOCK / SSH_CONNECTION from the session, which tmux
 # updates from whichever client attached last (local or over ssh). Run before
 # every prompt in tmux by bashrc/zshrc, so agent forwarding keeps working
-# after reattaching from another machine.
+# after reattaching from another machine. A client without an agent (such as the
+# web terminal) gets the 1Password-stocked one, as in env.sh.
 ssh-refresh() {
   [ -n "${TMUX:-}" ] || return 0
   eval "$(tmux show-environment -s SSH_AUTH_SOCK 2>/dev/null)"
   eval "$(tmux show-environment -s SSH_CONNECTION 2>/dev/null)"
+  [ -n "${SSH_AUTH_SOCK:-}" ] || export SSH_AUTH_SOCK="$HOME/.ssh/agent.sock"
 }
 
 # Attach to the tmux session "scratch", creating it if needed. Inside tmux,

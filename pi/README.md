@@ -52,7 +52,7 @@ the live file has drifted.
 | Key | Value | Purpose |
 |---|---|---|
 | `defaultProvider` | `home` | start on the home model server (`home-models.ts`) |
-| `defaultModel` | `mistral5-nano-95b-a7b-mxfp4-1m` | its primary model |
+| `defaultModel` | `mistral5-nano-95b-a7b-mxfp4-1m` | its model |
 | `quietStartup` | `"header"` | keep the header (`header.ts`, which also lists the context files) but hide pi's startup listings ([Context], [Skills], [Extensions], ...); warnings still show. `pi --verbose` brings the listings back for one run |
 | `compaction.enabled` | `false` | no auto-compaction; run `/compact` by hand when the context fills up |
 | `theme` | `claude-light/claude-dark` | Claude Code's colours (`themes/`), light or dark to match the terminal |
@@ -76,8 +76,7 @@ servers every machine should have here.
 
 - `extensions/home-models.ts`: the home model server (the AI router on `server`)
   as provider `home`: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, full 1M context,
-  vision), `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per GPU,
-  always running, 4 requests at once each. Reads the live list
+  vision), always running as a copy on each of its two GPUs, 8 requests at once. Reads the live list
   from `/v1/models`, falling back to a built-in copy if the server is
   unreachable, and adds a `home_models` system-prompt section. The key comes
   from `$HOME_AI_KEY`, which the `pi` shell function

@@ -54,17 +54,6 @@
               "parallel_tool_calls": false,
               "prompt_cache_key": false
             }
-          },
-          {
-            "name": "muse-glimmer1.5-30b-nvfp4-1m",
-            "display_name": "Muse Glimmer 1.5 (home)",
-            "max_tokens": 1048576,
-            "capabilities": {
-              "tools": true,
-              "images": true,
-              "parallel_tool_calls": false,
-              "prompt_cache_key": false
-            }
           }
         ]
       }

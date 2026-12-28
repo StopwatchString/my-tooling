@@ -3,9 +3,8 @@
  *
  * - Provider `home`: the server's live model list from `/v1/models`, or a
  *   built-in copy of it when the server can't be reached at startup. Today
- *   that is two models: `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano, the default) and
- *   `muse-glimmer1.5-30b-nvfp4-1m` (Muse Glimmer 1.5), one per card and always
- *   running.
+ *   that is one model, `mistral5-nano-95b-a7b-mxfp4-1m` (Mistral 5 Nano), always
+ *   running as a copy on each of the server's two cards.
  * - Event `before_agent_start`: adds a short `home_models` prompt section
  *   saying what the models are for and how many requests run at once.
  *
@@ -35,23 +34,13 @@ const SAMPLING = { temperature: 1.0, top_p: 0.95, top_k: 20, min_p: 0 };
 const FALLBACK: ServerModel[] = [
 	{
 		id: "mistral5-nano-95b-a7b-mxfp4-1m",
-		description: "Mistral 5 Nano Preview 95B-A7B (MoE, 7B active), Mistral's native MXFP4 experts, full 1M context, vision, MTP drafting - Basalt, one card plus RAM",
-		use: "The default. Coding, agents, chat, long context (up to 1M tokens), images. 4 requests at once. reasoning_effort low / high (default) / max; other levels are mapped to the nearest.",
+		description: "Mistral 5 Nano Preview 95B-A7B (MoE, 7B active), Mistral's native MXFP4 experts, full 1M context, vision, MTP drafting - Basalt, a copy on each of two cards plus RAM",
+		use: "Coding, agents, chat, long context (up to 1M tokens), images. 8 requests at once (4 per card). reasoning_effort low / high (default) / max; other levels are mapped to the nearest.",
 		max_model_len: 1048576,
-		max_concurrency: 4,
+		max_concurrency: 8,
 		input: ["text", "image"],
 		thinking: "effort",
 		sampling: { temperature: 1.0, top_p: 1.0, min_p: 0.005 },
-	},
-	{
-		id: "muse-glimmer1.5-30b-nvfp4-1m",
-		description: "Muse Glimmer 1.5 30B (dense), Meta's own NVFP4 release, full 1M context, vision, DFlash 2 drafting - Basalt, one card",
-		use: "Second opinion and parallel work beside Mistral: coding, agents, images. 4 requests at once. Very long prompts are slow (1M tokens: ~11 min; Mistral: ~2 min). reasoning_effort low / medium / high / xhigh.",
-		max_model_len: 1048576,
-		max_concurrency: 4,
-		input: ["text", "image"],
-		thinking: "effort",
-		sampling: { temperature: 1.0, top_p: 0.95, top_k: 64 },
 	},
 ];
 
