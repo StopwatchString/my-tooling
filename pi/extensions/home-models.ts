@@ -79,9 +79,9 @@ async function listModels(key: string, signal?: AbortSignal): Promise<ServerMode
 
 function toPiModel(m: ServerModel) {
 	const effort = m.thinking === "effort";
-	// The server reserves KV for prompt + max_tokens per request, so the
-	// high-concurrency model gets a smaller output budget per agent.
-	const maxOut = (m.max_concurrency ?? 1) > 2 ? 32768 : 65536;
+	// Room for long thinking: at "high" one answer has used up 32768 tokens before
+	// it began. vLLM doesn't set the cache aside in advance, so a high limit is free.
+	const maxOut = 65536;
 	return {
 		id: m.id,
 		name: `${m.id} (home) ${m.description}`,
@@ -91,19 +91,19 @@ function toPiModel(m: ServerModel) {
 		maxTokens: Math.min(maxOut, Math.floor(m.max_model_len / 4)),
 		cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
 		thinkingLevelMap: effort
-			? { minimal: null, low: "low", medium: "medium", high: null, xhigh: "xhigh", max: null }
+			? { off: "low", minimal: null, low: "low", medium: "medium", high: null, xhigh: "xhigh", max: null }
 			: { minimal: null, low: null, medium: null, high: "high", xhigh: null, max: null },
 		samplingParams: m.sampling,
 		compat: {
 			supportsStore: false,
 			supportsDeveloperRole: false,
-			supportsReasoningEffort: false,
 			maxTokensField: "max_tokens",
-			thinkingFormat: "chat-template",
-			chatTemplateKwargs: {
-				enable_thinking: { $var: "thinking.enabled" },
-				...(effort ? { reasoning_effort: { $var: "thinking.effort", omitWhenOff: true } } : {}),
-			},
+			// Effort goes at the top level: vLLM refuses any chat_template_kwargs for Mistral's
+			// tokenizer. These models can't stop thinking; "off" asks for the lowest level.
+			supportsReasoningEffort: effort,
+			...(effort
+				? { thinkingFormat: "openai" }
+				: { thinkingFormat: "chat-template", chatTemplateKwargs: { enable_thinking: { $var: "thinking.enabled" } } }),
 		},
 	} as const;
 }
